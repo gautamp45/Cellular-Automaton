@@ -1,48 +1,62 @@
 # cellauto
 
-Cellular automata, from hand-written rules to learned rules: **elementary** (1D), **life-like** (2D),
-**Lenia** (continuous) and **neural CA**, with reference implementations, mathematical analysis, rule
-inference, and a static, schema-validated **data backend** for a client-side web frontend.
+[![ci](https://github.com/gautamp45/Cellular-Automaton/actions/workflows/ci.yml/badge.svg)](https://github.com/gautamp45/Cellular-Automaton/actions/workflows/ci.yml)
 
-> Status: the Python package and data backend are built through phase P12 of
-> [`docs/plan/`](docs/plan/README.md) (progress in [`docs/plan/STATUS.md`](docs/plan/STATUS.md)). The
-> frontend has not been started; the learnability study (P13), NCA retraining (P14) and the final
-> report phase (P15) are still open.
+A Python package for cellular automata, from simple hand-written rules to rules learned by a neural network. It also works in reverse: given a pattern changing over time, it recovers the rule behind it.
 
-## The idea
+![Rule 30, Game of Life, Lenia, and a neural CA repairing damage](docs/images/hero.gif)
 
-Elementary CA (8-bit rules, exact maths) → life-like CA (18-bit rules, emergent structure) → Lenia
-(continuous state, space and time) → neural CA (the update rule *is* a neural network learned by
-gradient descent). Then the arrow is reversed: given observed dynamics, recover the rule.
+## What it covers
 
-| Layer | What is here |
+| Part | What you can do |
 |---|---|
-| Elementary | vectorised engine; 88 symmetry classes; surjectivity / reversibility; preimage counting by transfer matrices; Lucas closed form for rule 90; behaviour atlas of all 256 rules |
-| Life-like | table-driven engine, RLE, 27 named rules, 12 patterns; duality, mean-field theory; **atlas of all 131,072 B0-free rules** |
-| Lenia | FFT engine, Orbium presets, Life as a special case |
-| Neural CA | torch-free inference for 25 trained models; torch training; multi-seed evaluation (30 seeds) with bootstrap CIs and paired tests: direction-aware filters converge, symmetric filters and the Hinge loss do not, and training with damage regenerates ~2.4× faster |
-| Inverse problems | exact Bayesian posterior, exhaustive search over all 2^18 rules, exact ReLU compiler, differentiable-CA study |
+| **Elementary (1D)** | Run all 256 rules and study their symmetry, reversibility and long-term behaviour |
+| **Life-like (2D)** | Run Game of Life and 26 other named rules, or explore an atlas of 131,072 rules |
+| **Lenia** | Simulate smooth, continuous "creatures" such as Orbium |
+| **Neural CA** | Grow and repair small images with 25 trained models; no PyTorch needed to run them |
+| **Rule recovery** | Work out a life-like rule from observed patterns, by exhaustive search or by gradient descent |
 
-## Install and use
+## Findings
+
+- **Training with damage makes repair faster.** A neural CA damaged during training repaired itself in about 79 steps, against 193 for the same setup without damage (30 runs each).
+- **The perception filter matters.** Models using direction-aware filters (Sobel, Scharr) learned their target image, except those trained with Hinge loss. None of the nine models using symmetric filters did.
+- **Recovering a rule gets hard quickly.** When each observation is one step apart, gradient descent recovered the rule in every noise-free trial. At four steps apart it succeeded in 8%.
+
+Each neural CA was trained only once, so some differences between models could be training luck. Full numbers are in [`results/`](results).
+
+## Try it
 
 ```bash
-python3 -m pip install -e ".[dev]"           # numpy, pillow, pydantic (+ pytest, ruff, mypy, hypothesis)
-python3 -m pip install -e ".[dev,train]"     # adds torch, pyyaml, tqdm for training and the inference study
+git clone https://github.com/gautamp45/Cellular-Automaton.git
+cd Cellular-Automaton
+python3 -m pip install -e .
 
 cellauto elementary --rule 30 --out rule30.png
 cellauto life --preset highlife --pattern glider --steps 120 --out life.gif
 cellauto lenia --preset O2u --steps 300 --out orbium.gif
 cellauto nca run --model chest-l2-sobel-damage --damage-at 100 --out chest.gif
-cellauto list {elementary|lifelike|patterns|lenia|models}
-cellauto export-web [--check]                # regenerate / verify web/public/data
-cellauto analyze {eca-atlas|lifelike-atlas|inference-study|nca-eval} [--quick]
-cellauto nca train --config configs/nca/chest-l2-sobel-damage.yaml
 ```
 
-Checks before every commit: `ruff check . && ruff format --check . && mypy src && pytest -q`
-(`pytest -q -m slow` for the long tests, `pytest -q -m torch` with torch installed).
+`cellauto list models` shows the trained models; `list` also accepts `elementary`, `lifelike`, `patterns` and `lenia`.
 
-## Layout
+## Development
+
+```bash
+python3 -m pip install -e ".[dev]"          # tests, linting and type checks
+python3 -m pip install -e ".[dev,train]"    # adds PyTorch for training
+
+ruff check . && ruff format --check . && mypy src && pytest -q
+```
+
+Other commands:
+
+```bash
+cellauto analyze {eca-atlas|lifelike-atlas|inference-study|nca-eval} [--quick]
+cellauto nca train --config configs/nca/chest-l2-sobel-damage.yaml
+cellauto export-web --check                 # check the generated web data is current
+```
+
+### Layout
 
 ```
 src/cellauto/   engines/ catalog/ nca/ analysis/ inference/ contract/ export/ render.py cli.py
@@ -59,12 +73,16 @@ The contract between Python and the frontend is [`docs/DATA_CONTRACT.md`](docs/D
 algorithm the browser must re-implement is specified, with golden fixtures, in
 [`docs/ALGORITHMS.md`](docs/ALGORITHMS.md).
 
-## Credits
+## Status
 
-Lenia: Bert Wang-Chak Chan, [Chakazul/Lenia](https://github.com/Chakazul/Lenia) (MIT), source of the
-Orbium presets. Neural CA: Mordvintsev, Randazzo, Niklasson and Levin, *Growing Neural Cellular
-Automata*, Distill 2020. Targets are 28×28 MedMNIST images. The archived cipher experiment includes work
-by Manan Shah. Upstream references are listed in [`docs/plan/README.md`](docs/plan/README.md).
+The Python package and its web data are complete. A browser front end, a study of which rules can be learned, and a final report are still to do. See the [plan](docs/plan/README.md) and [progress](docs/plan/STATUS.md).
 
-License: MIT is declared in `pyproject.toml`; the licence file and the collaborator's confirmation are
-still open items (see `docs/plan/STATUS.md`).
+## Background and credits
+
+This began in 2023 as university research on cellular automata at NMIMS, with contributions from Manan Shah. In October 2026 it was rebuilt as a tested package using Claude Code; the commit history shows which commits those are. The original encryption experiment is archived in [`experiments/`](experiments).
+
+- **Lenia:** Bert Wang-Chak Chan, [Chakazul/Lenia](https://github.com/Chakazul/Lenia) (MIT), source of the Orbium presets
+- **Neural CA:** Mordvintsev, Randazzo, Niklasson and Levin, [*Growing Neural Cellular Automata*](https://distill.pub/2020/growing-ca/), Distill 2020
+- **Target images:** 28 × 28 images from [MedMNIST](https://medmnist.com/)
+
+`pyproject.toml` declares the MIT licence. The licence file is pending confirmation from all contributors.
