@@ -44,7 +44,9 @@ export function Results({ data }: { data: LearnabilityResults }) {
   if (!cell) return <p className="status">The results file has no runs.</p>;
   const log = (w: number) => Math.log2(w);
   const { protocol, curve_steps: steps } = data;
-  const top = Math.max(...cell.loss_curve.q75, 1e-3);
+  // One loss scale for every width, so they can be compared; both ranges end on a round number.
+  const top = 0.4 * Math.max(1, Math.ceil(Math.max(...cells.flatMap((c) => c.loss_curve.q75)) / 0.4));
+  const end = (steps[steps.length - 1] ?? 0) + 1;
   return (
     <>
       <div className="cards">
@@ -65,7 +67,7 @@ export function Results({ data }: { data: LearnabilityResults }) {
         <section className="panel">
           <h2>Loss while training</h2>
           <Select label="Hidden units" value={width} options={cells.map((c) => String(c.width))} onChange={setWidth} />
-          <Plot label="Training loss over steps" x={[0, steps[steps.length - 1] ?? 1]} y={[0, top]} xLabel="training step" yLabel="loss"
+          <Plot label="Training loss over steps" x={[0, end]} y={[0, top]} xLabel="training step" yLabel="loss"
             series={[{ name: "median and middle half", color: "var(--amber)",
               points: steps.map((s, i): [number, number] => [s, cell.loss_curve.median[i]!]),
               band: steps.map((s, i): [number, number, number] => [s, cell.loss_curve.q25[i]!, cell.loss_curve.q75[i]!]) }]} />
@@ -80,20 +82,21 @@ export function Results({ data }: { data: LearnabilityResults }) {
 
 function Table({ title, cells }: { title: string; cells: LearnabilityCell[] }) {
   if (!cells.length) return null;
+  const noisy = cells.some((c) => c.sigma !== null);
   return (
     <section className="panel spaced">
       <h2>{title}</h2>
       <div className="table-scroll">
         <table>
           <thead>
-            <tr><th>Start</th><th>Units</th><th>Noise σ</th><th>Parameters</th><th>Success</th><th>95% interval</th><th>Median steps to success</th></tr>
+            <tr><th>Units</th>{noisy ? <th>Noise σ</th> : null}<th>Success</th><th>95% interval</th><th>Median steps to success</th><th>Parameters</th><th>Start</th></tr>
           </thead>
           <tbody>
             {cells.map((c) => (
               <tr key={`${c.init}-${c.width}-${c.sigma}`}>
-                <td>{INIT[c.init]}</td><td>{c.width}</td><td>{c.sigma ?? "–"}</td><td>{c.parameters}</td>
+                <td>{c.width}</td>{noisy ? <td>{c.sigma}</td> : null}
                 <td>{c.n_success}/{c.n_seeds}</td><td>{pct(c.ci_low)} to {pct(c.ci_high)}</td>
-                <td>{c.median_steps_to_success ?? "–"}</td>
+                <td>{c.median_steps_to_success ?? "–"}</td><td>{c.parameters}</td><td>{INIT[c.init]}</td>
               </tr>
             ))}
           </tbody>

@@ -6,7 +6,7 @@ Guidance for Claude Code sessions in this repo. Keep it short and current; updat
 
 `cellauto` is a Python package with reference implementations and analyses of cellular automata: elementary (1D), life-like (2D), Lenia (continuous) and Neural CA, plus rule-inference studies. It exports a **static, schema-validated data backend** (`web/public/data/`) for a client-side frontend. There is no server.
 
-**Current state:** phases P00–P12 of the written plan are done; P13 and P15 wait only for the full learnability run; P14 (NCA retraining) is open and needs a GPU. Progress lives in `docs/plan/STATUS.md`. The contract is additive only.
+**Current state:** phases P00–P13 and P15 of the written plan are done; P14 (NCA retraining) is open and needs a GPU. Progress lives in `docs/plan/STATUS.md`. The contract is additive only.
 
 ## Start every session with
 

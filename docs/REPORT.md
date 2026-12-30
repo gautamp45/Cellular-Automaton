@@ -12,6 +12,7 @@ The main results:
 - A neural CA trained with damage repaired itself in 79 steps, against 193 for the same setup without. Each configuration was trained once, so part of any such difference may be training luck.
 - Any life-like rule is exactly a ReLU network with at most 17 hidden units. Life needs four in this construction.
 - Gradient descent always recovered a rule from two grids one step apart, and in 8% of attempts when they were four steps apart.
+- Gradient descent can also find a very small network that plays Life exactly: with four hidden units it did in 21 of 30 runs, and with 12 or more in every run.
 
 ## 1. Introduction
 
@@ -162,7 +163,40 @@ Two controls start from the known solution instead. The first adds Gaussian nois
 
 ### 7.2 Results
 
-The full run has not been made yet.
+![Success rate by width, and training loss for three widths](media/learnability.png)
+
+| Hidden units | Runs that learned Life | 95% interval | Median steps to get there |
+|---|---|---|---|
+| 4 | 21 of 30 | 52 to 83% | 409 |
+| 5 | 26 of 30 | 70 to 95% | 449 |
+| 6 | 29 of 30 | 83 to 99% | 373 |
+| 8 | 29 of 30 | 83 to 99% | 317 |
+| 12 | 30 of 30 | 89 to 100% | 235 |
+| 16 | 30 of 30 | 89 to 100% | 204 |
+| 32 | 30 of 30 | 89 to 100% | 157 |
+| 64 | 30 of 30 | 89 to 100% | 120.5 |
+
+**Yes, usually.** With four hidden units, gradient descent found a network that plays Life in 21 of 30 runs. Every successful run was also right on all 512 neighbourhoods, so these networks play Life exactly on any grid, not just on the test boards. This shows that training reaches *a* perfect network of that size. The learned weights were not compared with the compiled ones.
+
+**Width buys reliability and speed.** From 12 units on, no run failed. The median number of steps falls from 409 at width 4 to 120.5 at width 64.
+
+**Failures are of one kind.** Of the 15 failed runs from a random start, 14 ended with 82 to 86% of cells right. Predicting that every cell is dead scores 83%, so these runs learned next to nothing. The other one, at width 8, reached 96%. No run that ever got everything right was wrong again at the end.
+
+**Starting near the solution helps only when it is very near.**
+
+| Start | Runs that learned Life | 95% interval | Median steps |
+|---|---|---|---|
+| Exact solution, no noise | 30 of 30 | 89 to 100% | 0 |
+| Noise σ = 0.1 | 30 of 30 | 89 to 100% | 13 |
+| Noise σ = 0.3 | 30 of 30 | 89 to 100% | 117.5 |
+| Noise σ = 1.0 | 14 of 30 | 30 to 64% | 871.5 |
+| Exact solution inside a network of width 32 | 30 of 30 | 89 to 100% | 0 |
+
+Training repairs noise of 0.3 every time. At σ = 1.0 the noise is as large as the weights of the 3 × 3 filters, and success falls to 14 of 30, no better than a random start (the intervals overlap). So the solution can be reached from nearby, and that region ends somewhere between 0.3 and 1.0.
+
+The planted control says little. The 28 extra channels start with small weights, so all 30 networks were already right before the first training step. At that width random starts always succeed too.
+
+**Compared with Springer and Kenyon.** They report 4.7% success for their smallest network and one step. The 70% here does not contradict that: width 4 is twice the smallest network that can work here, and the initial weights, learning rate, batch size and depth all differ. This study does not show which of these matters. It agrees with them on the direction: networks with more units than they need learn Life more reliably.
 
 ## 8. Limitations
 
@@ -183,19 +217,20 @@ cellauto analyze eca-atlas                        #   2 s
 cellauto analyze lifelike-atlas --workers 3       # 628 s
 cellauto analyze nca-eval --workers 4             # 255 s
 cellauto analyze inference-study --workers 4      # 377 s, needs PyTorch
-cellauto experiment learnability --workers 4      # needs PyTorch
+cellauto experiment learnability --workers 4      # 464 s, needs PyTorch
 
 python scripts/make_figures.py                    # figures in docs/media/
 cellauto export-web                               # data for the front end
 ```
 
-The times are from a four-core Linux machine. Set `OPENBLAS_NUM_THREADS=1` when using several workers. Seeds are fixed in the protocol of each analysis and do not depend on the number of workers. Each results file records its versions, run time and the commit it was made from in `meta`; those commits are:
+The first four times are from a four-core Linux machine, the last from an eight-core Apple laptop. Set `OPENBLAS_NUM_THREADS=1` when using several workers. Seeds are fixed in the protocol of each analysis and do not depend on the number of workers. Each results file records its versions, run time and the commit it was made from in `meta`; those commits are:
 
 | Results file | Commit |
 |---|---|
 | `eca_atlas.json`, `lifelike_atlas/` | `4ca92b4` |
 | `inference_study.json` | `2a4f2e6` |
 | `nca_eval.json` | `dc2ca96` |
+| `learnability.json` | `5ca72fa` |
 
 `pytest -q` runs the fast tests, `pytest -q -m slow` the long ones.
 
