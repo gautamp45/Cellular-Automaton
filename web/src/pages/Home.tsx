@@ -9,6 +9,7 @@ const CARDS = [
   { href: "#/life", kicker: "Two dimensions", title: "Life-like playground", color: "var(--mint)", text: "Draw, load patterns, edit birth and survival rules, and compare the mean-field prediction with what happens." },
   { href: "#/atlas", kicker: "Rule space", title: "Atlas of 131,072 rules", color: "var(--sky)", text: "Every B0-free life-like rule placed by its behaviour. Pick a dot and run it." },
   { href: "#/nca", kicker: "Learned rules", title: "Neural CA lab", color: "var(--violet)", text: "A tiny network in every cell grows an image from one seed. Damage it and watch it repair." },
+  { href: "#/lenia", kicker: "Continuous states", title: "Lenia", color: "var(--amber)", text: "Smooth kernels and gradual growth. Watch Orbium glide, then see Life as a special case." },
   { href: "#/infer", kicker: "The arrow reversed", title: "Rule inference", color: "var(--coral)", text: "Show a grid and its successor, and watch the evidence pin down the rule that made it." },
 ];
 

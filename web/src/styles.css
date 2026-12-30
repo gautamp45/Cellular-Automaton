@@ -158,3 +158,5 @@ img.gif { width: min(100%, 280px); image-rendering: pixelated; border-radius: 6p
 .bars li.unknown i { background: var(--muted); opacity: 0.5; }
 .bars small { color: var(--muted); font-size: 0.68rem; overflow: hidden; }
 @media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+
+.kernel { width: min(100%, 220px); align-self: center; }
