@@ -160,3 +160,26 @@ img.gif { width: min(100%, 280px); image-rendering: pixelated; border-radius: 6p
 @media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); } }
 
 .kernel { width: min(100%, 220px); align-self: center; }
+
+.prose li { margin-bottom: 0.35rem; }
+code { font-family: var(--mono); font-size: 0.92em; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+.tabs a { padding: 0.4rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); text-decoration: none; }
+.tabs a[aria-current="page"] { color: var(--text); border-color: var(--mint); background: var(--raised); }
+.map { display: block; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #0d1017; cursor: crosshair; touch-action: manipulation; }
+.key { display: inline-block; margin-right: 0.9rem; }
+.target-pick { max-width: 22rem; margin-bottom: 1rem; }
+.caveat { margin-bottom: 1rem; padding: 0.7rem 0.9rem; border-left: 3px solid var(--amber); background: var(--panel); border-radius: 0 8px 8px 0; }
+.spaced { margin-top: 1.25rem; }
+.check { display: flex; align-items: center; gap: 0.5rem; }
+.logbar { display: block; width: 7rem; height: 0.55rem; background: var(--raised); border-radius: 3px; }
+.logbar i { display: block; height: 100%; background: var(--mint); border-radius: 3px; }
+.comparisons { margin-top: 1.25rem; display: block; }
+.comparisons summary { cursor: pointer; }
+tr.idle { opacity: 0.45; }
+.histogram { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 3px; text-align: center; font: 0.68rem var(--mono); color: var(--muted); }
+.histogram span { display: flex; align-items: flex-end; height: 9rem; }
+.histogram i { width: 100%; background: var(--sky); border-radius: 2px 2px 0 0; min-height: 1px; }
+.histogram i.on { background: var(--amber); }
+.histogram b { font-weight: 400; }

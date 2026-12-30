@@ -6,6 +6,7 @@ import { InferencePage } from "./pages/Inference.tsx";
 import { LeniaPage } from "./pages/Lenia.tsx";
 import { LifePage } from "./pages/Life.tsx";
 import { NcaPage } from "./pages/Nca.tsx";
+import { StudiesPage } from "./pages/Studies.tsx";
 
 export interface PageProps {
   query: URLSearchParams;
@@ -19,6 +20,7 @@ export const PAGES: { path: string; nav: string; component: ComponentType<PagePr
   { path: "nca", nav: "Neural CA", component: NcaPage },
   { path: "infer", nav: "Infer", component: InferencePage },
   { path: "lenia", nav: "Lenia", component: LeniaPage },
+  { path: "studies", nav: "Studies", component: StudiesPage },
 ];
 
 // Hash routing keeps the site static: every page is served by index.html.

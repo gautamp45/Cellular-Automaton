@@ -11,6 +11,7 @@ const CARDS = [
   { href: "#/nca", kicker: "Learned rules", title: "Neural CA lab", color: "var(--violet)", text: "A tiny network in every cell grows an image from one seed. Damage it and watch it repair." },
   { href: "#/lenia", kicker: "Continuous states", title: "Lenia", color: "var(--amber)", text: "Smooth kernels and gradual growth. Watch Orbium glide, then see Life as a special case." },
   { href: "#/infer", kicker: "The arrow reversed", title: "Rule inference", color: "var(--coral)", text: "Show a grid and its successor, and watch the evidence pin down the rule that made it." },
+  { href: "#/studies", kicker: "Results", title: "Studies", color: "var(--mint)", text: "Behaviour classes, neural CA ablations, gradient descent against brute force, and rules as networks." },
 ];
 
 function Banner() {
