@@ -5,6 +5,7 @@ import { GridCanvas, paintBinary } from "../ui/GridCanvas.tsx";
 import { PageHead } from "../ui/common.tsx";
 
 const CARDS = [
+  { href: "#/eca", kicker: "One dimension", title: "1D explorer", color: "var(--amber)", text: "All 256 elementary rules: toggle bits, watch space-time diagrams, and count the ways to run them backwards." },
   { href: "#/life", kicker: "Two dimensions", title: "Life-like playground", color: "var(--mint)", text: "Draw, load patterns, edit birth and survival rules, and compare the mean-field prediction with what happens." },
 ];
 

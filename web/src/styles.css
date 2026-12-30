@@ -123,3 +123,9 @@ th { color: var(--muted); font-weight: 500; }
 .card h2 { font-size: 1.2rem; margin: 0 0 0.3rem; }
 .card p { margin: 0; color: var(--muted); }
 .card .kicker { margin-bottom: 0.4rem; }
+
+.rule-bits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.rule-bits button { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.35rem 0; font-family: var(--mono); }
+.hood { display: flex; gap: 2px; }
+.hood i { width: 0.7rem; height: 0.7rem; border: 1px solid var(--muted); border-radius: 2px; }
+.hood i.on { background: var(--amber); border-color: var(--amber); }

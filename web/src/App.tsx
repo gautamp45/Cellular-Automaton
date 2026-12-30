@@ -1,4 +1,5 @@
 import { useEffect, useState, type ComponentType } from "react";
+import { ElementaryPage } from "./pages/Elementary.tsx";
 import { Home } from "./pages/Home.tsx";
 import { LifePage } from "./pages/Life.tsx";
 
@@ -9,6 +10,7 @@ export interface PageProps {
 export const PAGES: { path: string; nav: string; component: ComponentType<PageProps> }[] = [
   { path: "", nav: "Overview", component: Home },
   { path: "life", nav: "2D Life", component: LifePage },
+  { path: "eca", nav: "1D", component: ElementaryPage },
 ];
 
 // Hash routing keeps the site static: every page is served by index.html.
