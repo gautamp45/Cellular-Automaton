@@ -203,6 +203,29 @@ def _cmd_analyze(a: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_experiment(a: argparse.Namespace) -> int:
+    import json
+
+    from cellauto.nca.checkpoints import find_repo_root
+
+    try:
+        import yaml  # noqa: F401
+
+        from cellauto.learnability import experiment
+    except ImportError:
+        raise CliError('experiments need PyTorch and PyYAML: pip install -e ".[train]"') from None
+    root = find_repo_root()
+    config = a.config or root / "configs" / "experiments" / f"{a.what}.yaml"
+    results = root / "results" / ("quick" if a.quick else "")
+    result = experiment.run_experiment(
+        experiment.load_protocol(config, a.quick), results / "learnability_runs", a.workers, a.quick
+    )
+    out = results / f"{a.what}.json"
+    out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"wrote {out} ({result['meta']['runtime_s']} s)")
+    return 0
+
+
 def _cmd_list(a: argparse.Namespace) -> int:
     if a.what == "elementary":
         for r in elementary_rules():
@@ -301,6 +324,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="processes (lifelike-atlas, inference-study, nca-eval)",
     )
     an.add_argument(
+        "--quick", action="store_true", help="small protocol, written to results/quick/"
+    )
+
+    xp = add("experiment", "run a training experiment and write results/*.json", _cmd_experiment)
+    xp.add_argument("what", choices=["learnability"])
+    xp.add_argument("--config", default=None, help="YAML protocol (default: configs/experiments/)")
+    xp.add_argument("--workers", type=int, default=None, help="processes")
+    xp.add_argument(
         "--quick", action="store_true", help="small protocol, written to results/quick/"
     )
 

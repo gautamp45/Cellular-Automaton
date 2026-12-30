@@ -19,9 +19,9 @@ Legend: ⬜ not started · 🟨 in progress / partial · ✅ done · ⏭️ skip
 | P10 | Life-like theory + full rule-space atlas | Should | ✅ | `0d43fd8` | Full atlas run: 628 s with 3 workers (≈ 10.5 min); committed as the final cabin table (2.6 MB) |
 | P11 | Rule inference + ReLU compiler | Should | ✅ | `2a4f2e6`, `dc2ca96` | Study ran in 377 s on 4 workers; `results/inference_study.json` committed |
 | P12 | NCA rigorous evaluation | Should | ✅ | `dc3bf6a` | Full protocol: 255 s on 4 workers (BLAS pinned to 1 thread); `results/nca_eval.json` committed. **The frontend can start now.** |
-| P13 | Learnability experiment | Could | ⬜ | | Needs torch |
+| P13 | Learnability experiment | Could | 🟨 | | Code, contract, CLI and tests done; the full run (`cellauto experiment learnability`) and its results are still to come |
 | P14 | NCA retraining | Could | ⬜ | | Needs a GPU (Colab/Kaggle) and an emoji download |
-| P15 | Docs, report, model cards | Must | ⬜ | | Run last; rerun after optional phases |
+| P15 | Docs, report, model cards | Must | 🟨 | | Everything except the learnability results is written. No `LICENSE` (D5 is open) |
 
 ## Open decisions (from plan README §6), still to be confirmed by the owner
 

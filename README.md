@@ -21,8 +21,10 @@ A Python package for cellular automata, from simple hand-written rules to rules 
 - **Training with damage makes repair faster.** A neural CA damaged during training repaired itself in about 79 steps, against 193 for the same setup without damage (30 runs each).
 - **The perception filter matters.** Models using direction-aware filters (Sobel, Scharr) learned their target image, except those trained with Hinge loss. None of the nine models using symmetric filters did.
 - **Recovering a rule gets hard quickly.** When each observation is one step apart, gradient descent recovered the rule in every noise-free trial. At four steps apart it succeeded in 8%.
+- **Every life-like rule is a small neural network.** A compiler turns any of the 262,144 rules into an exact ReLU network with at most 17 hidden units. Life takes four.
+- **A classic density estimate fails for Life.** Treating cells as independent predicts that 37% stay alive. In simulation 6% do.
 
-Each neural CA was trained only once, so some differences between models could be training luck. Full numbers are in [`results/`](results).
+Each neural CA was trained only once, so some differences between models could be training luck. The [technical report](docs/REPORT.md) explains the methods, and the full numbers are in [`results/`](results).
 
 ## Try it
 
@@ -52,30 +54,46 @@ Other commands:
 
 ```bash
 cellauto analyze {eca-atlas|lifelike-atlas|inference-study|nca-eval} [--quick]
+cellauto experiment learnability [--quick]  # needs PyTorch
 cellauto nca train --config configs/nca/chest-l2-sobel-damage.yaml
 cellauto export-web --check                 # check the generated web data is current
 ```
 
 ### Layout
 
+```mermaid
+flowchart LR
+  A[engines and trained models] --> B[analyses and experiments]
+  B --> C[results/]
+  A --> D[contract and export]
+  C --> D
+  D --> E[web/public/data]
+  E --> F[browser front end]
 ```
-src/cellauto/   engines/ catalog/ nca/ analysis/ inference/ contract/ export/ render.py cli.py
+
+```
+src/cellauto/   engines/ catalog/ nca/ analysis/ inference/ learnability/ contract/ export/
 models/nca/     25 trained checkpoints (.pt, torch-free .npz) and manifest.json
 assets/nca/     target images and growth animations
 results/        committed outputs of the analyses (atlases, inference study, NCA evaluation)
 web/public/data GENERATED static data backend for the frontend (committed; `export-web --check` in CI)
 content/        explainer pages exported to the frontend
-docs/           ALGORITHMS.md (browser implementation spec), DATA_CONTRACT.md, plan/
+docs/           report, architecture, algorithms, data contract, model card, roadmap, plan/
 experiments/    archived legacy code (a CA stream-cipher experiment), not maintained
 ```
 
-The contract between Python and the frontend is [`docs/DATA_CONTRACT.md`](docs/DATA_CONTRACT.md); every
-algorithm the browser must re-implement is specified, with golden fixtures, in
-[`docs/ALGORITHMS.md`](docs/ALGORITHMS.md).
+### Documentation
+
+- [Technical report](docs/REPORT.md): methods, results and limits
+- [Model card](docs/model_cards/nca.md): the 25 neural CA models
+- [Architecture](docs/ARCHITECTURE.md): how the parts fit together, and why there is no server
+- [Algorithms](docs/ALGORITHMS.md): exact spec of everything the browser re-implements, with test cases
+- [Data contract](docs/DATA_CONTRACT.md): every exported file and its schema
+- [Roadmap](docs/ROADMAP.md)
 
 ## Status
 
-The Python package and its web data are complete. A browser front end, a study of which rules can be learned, and a final report are still to do. See the [plan](docs/plan/README.md) and [progress](docs/plan/STATUS.md).
+The Python package, its web data and the report are written; the results of the learnability study are still to be added. Also open: a browser front end, and retraining the neural CAs with several seeds on a GPU. See the [progress log](docs/plan/STATUS.md).
 
 ## Background and credits
 
