@@ -1,0 +1,8 @@
+# Pool but no damage: the comparison for leaf-regenerating.
+# cellauto nca train --config configs/nca/leaf-persistent.yaml --seed 0     (then seeds 1 and 2)
+id: leaf-persistent
+target_path: assets/nca/targets/leaf.png
+regime: persistent
+iterations: 2000
+lr_drop_at: 1500
+pool_size: 512

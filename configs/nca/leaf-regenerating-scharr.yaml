@@ -1,0 +1,9 @@
+# Filter comparison, direction-aware.
+# cellauto nca train --config configs/nca/leaf-regenerating-scharr.yaml --seed 0     (then seeds 1 and 2)
+id: leaf-regenerating-scharr
+target_path: assets/nca/targets/leaf.png
+regime: regenerating
+filter: scharr
+iterations: 2000
+lr_drop_at: 1500
+pool_size: 512

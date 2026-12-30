@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import shutil
 from pathlib import Path
@@ -6,159 +7,210 @@ import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
+yaml = pytest.importorskip("yaml")
+
+from pydantic import ValidationError  # noqa: E402
 
 from cellauto.nca.checkpoints import find_repo_root, load_manifest, load_model  # noqa: E402
 from cellauto.nca.image import make_seed  # noqa: E402
-from cellauto.nca.spec import NCAConfig  # noqa: E402
-from cellauto.nca.training.losses import LOSSES, get_loss  # noqa: E402
-from cellauto.nca.training.model import TorchNCA  # noqa: E402
-from cellauto.nca.training.train import resolve_config, train  # noqa: E402
+from cellauto.nca.spec import FILTERS, NCAConfig, perception_kernels  # noqa: E402
+from cellauto.nca.training import train as training  # noqa: E402
+from cellauto.nca.training.model import GrowingNCA  # noqa: E402
+from cellauto.nca.training.train import TrainConfig, publish, sample_losses, train  # noqa: E402
 
 pytestmark = pytest.mark.torch
 
 ROOT = find_repo_root(Path(__file__))
 MANIFEST = load_manifest(ROOT)
+TINY = {"image_size": 16, "padding": 2, "iterations": 4, "pool_size": 6, "batch_size": 4,
+        "min_steps": 3, "max_steps": 5, "save_every": 2, "device": "cpu"}  # fmt: skip
 
 
-def _config(entry: dict) -> NCAConfig:
-    return NCAConfig(entry["n_channels"], entry["hidden_channels"], entry["filter"],
-                     entry["fire_rate"])  # fmt: skip
+def tiny(tmp_path: Path, **changes) -> TrainConfig:
+    target = str(ROOT / "assets/nca/targets/leaf.png")
+    settings = {"id": "tiny", "target_path": target, "runs_dir": str(tmp_path), **TINY, **changes}
+    return TrainConfig(**settings)
+
+
+def weights(run_dir: Path) -> dict[str, np.ndarray]:
+    with np.load(run_dir / "model.npz") as z:
+        return {k: z[k] for k in z.files}
+
+
+# --- the model -------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("entry", MANIFEST, ids=[m["id"] for m in MANIFEST])
-def test_all_checkpoints_load_strictly(entry: dict) -> None:
-    model = TorchNCA.load(ROOT / entry["torch_checkpoint"], _config(entry))
-    assert set(model.state_dict()) == {
-        "update_module.0.weight", "update_module.0.bias", "update_module.2.weight",
-    }  # the kernel buffer must not be persisted  # fmt: skip
-    w = model.numpy_weights()
-    with np.load(ROOT / entry["weights"]) as z:
-        for k in ("w1", "b1", "w2"):
-            assert np.array_equal(w[k], z[k])
-    npz_model = TorchNCA.load(ROOT / entry["weights"], _config(entry))
-    assert all(
-        torch.equal(a, b)
-        for a, b in zip(model.state_dict().values(), npz_model.state_dict().values(), strict=True)
+def test_every_published_model_gives_the_same_states_as_numpy(entry: dict) -> None:
+    numpy_model = load_model(entry["id"], ROOT)
+    config = dataclasses.replace(numpy_model.config, fire_rate=1.0)
+    model = GrowingNCA.from_npz(ROOT / entry["weights"], config)
+    state = make_seed(entry["grid_size"], entry["n_channels"], entry["padding"])
+    with torch.no_grad():
+        grown = model(torch.from_numpy(state)[None], steps=10)[0].numpy()
+    for _ in range(10):
+        state = numpy_model.step(state, fire_rate=1.0)
+    assert np.allclose(grown, state, atol=1e-4)
+
+
+@pytest.mark.parametrize("name", sorted(FILTERS))
+def test_perception_puts_filter_k_of_channel_c_at_3c_plus_k(name: str) -> None:
+    kernels = GrowingNCA(NCAConfig(n_channels=5, filter=name)).kernels
+    assert kernels.shape == (15, 1, 3, 3)
+    for channel in range(5):
+        block = kernels[3 * channel : 3 * channel + 3, 0].numpy()
+        assert np.array_equal(block, perception_kernels(name))
+
+
+def test_an_untrained_model_changes_nothing() -> None:
+    state = torch.from_numpy(make_seed(16))[None]
+    assert torch.equal(GrowingNCA()(state, steps=5), state)
+
+
+def test_the_fire_rate_is_the_share_of_cells_that_update() -> None:
+    model = GrowingNCA(NCAConfig(fire_rate=0.3))
+    with torch.no_grad():
+        model.b1.fill_(1.0)
+        model.w1.zero_()
+        model.w2.fill_(0.01)
+    state = torch.ones(1, 16, 100, 100)
+    changed = (model(state, 1, torch.Generator().manual_seed(0)) != state).any(dim=1)
+    assert changed.float().mean().item() == pytest.approx(0.3, abs=0.02)
+    again = (model(state, 1, torch.Generator().manual_seed(0)) != state).any(dim=1)
+    assert torch.equal(changed, again)
+
+
+def test_npz_round_trip(tmp_path: Path) -> None:
+    model = GrowingNCA(NCAConfig(hidden_channels=20))
+    np.savez(tmp_path / "m.npz", **model.arrays())
+    loaded = GrowingNCA.from_npz(tmp_path / "m.npz", model.config)
+    assert all(np.array_equal(a, loaded.arrays()[k]) for k, a in model.arrays().items())
+
+
+# --- batches and losses ------------------------------------------------------------------------
+
+
+def test_losses_only_look_at_rgba() -> None:
+    state = torch.zeros(2, 16, 3, 3)
+    state[1, :4] = 0.5
+    state[:, 4:] = 9.0
+    target = torch.zeros(1, 4, 3, 3)
+    assert sample_losses(state, target, "l2").tolist() == [0.0, 0.25]
+    assert sample_losses(state, target, "l1").tolist() == [0.0, 0.5]
+
+
+def _pool_batch(tmp_path: Path, regime: str):
+    """A pool whose slot i holds states with error growing in i; every cell is alive."""
+    cfg = tiny(tmp_path, regime=regime, batch_size=6, damaged_per_batch=2)
+    seed = torch.from_numpy(make_seed(16, 16, 2))[None]
+    run = training.start_run(cfg, seed)
+    run.pool = torch.stack([torch.full((16, 20, 20), 1.0 + i) for i in range(6)])
+    batch, slots = training.draw_batch(cfg, run, seed, torch.ones(1, 4, 20, 20))
+    return batch, slots, seed
+
+
+def test_the_worst_sample_restarts_from_the_seed(tmp_path: Path) -> None:
+    batch, slots, seed = _pool_batch(tmp_path, "persistent")
+    assert slots.tolist() == [5, 4, 3, 2, 1, 0]  # worst first
+    assert torch.equal(batch[0], seed[0])
+    assert all((batch[i] == 1.0 + s).all() for i, s in enumerate(slots.tolist()) if i)
+
+
+def test_only_the_best_samples_are_damaged(tmp_path: Path) -> None:
+    batch, _, seed = _pool_batch(tmp_path, "regenerating")
+    holes = [(batch[i] == 0).any().item() for i in range(1, 6)]
+    assert holes == [False, False, False, True, True]
+    assert torch.equal(batch[0], seed[0])
+
+
+def test_growing_always_starts_from_the_seed(tmp_path: Path) -> None:
+    cfg = tiny(tmp_path, regime="growing")
+    seed = torch.from_numpy(make_seed(16, 16, 2))[None]
+    run = training.start_run(cfg, seed)
+    batch, slots = training.draw_batch(cfg, run, seed, torch.zeros(1, 4, 20, 20))
+    assert slots is None and all(torch.equal(b, seed[0]) for b in batch)
+
+
+# --- runs ----------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("regime", ["growing", "persistent", "regenerating"])
+def test_a_run_writes_its_results(tmp_path: Path, regime: str) -> None:
+    folder = train(tiny(tmp_path, regime=regime, seed=3))
+    assert folder == tmp_path / "tiny-s3"
+    assert weights(folder)["w1"].shape == (128, 48)
+    assert np.any(weights(folder)["w2"] != 0)  # it moved away from its zero start
+    assert len((folder / "losses.csv").read_text().splitlines()) == 5
+    assert json.loads((folder / "run.json").read_text())["iterations_done"] == 4
+    assert (folder / "growth.gif").is_file()
+
+
+def test_the_seed_decides_the_run(tmp_path: Path) -> None:
+    a, b, c = (
+        weights(train(tiny(tmp_path / name, seed=seed)))
+        for name, seed in (("a", 5), ("b", 5), ("c", 6))
     )
+    assert all(np.array_equal(a[k], b[k]) for k in a)
+    assert any(not np.array_equal(a[k], c[k]) for k in a)
 
 
-def test_torch_matches_numpy_ten_steps() -> None:
-    entry = next(m for m in MANIFEST if m["id"] == "chest-l2-sobel")
-    cfg = NCAConfig(entry["n_channels"], entry["hidden_channels"], entry["filter"], 1.0)
-    tmodel = TorchNCA.load(ROOT / entry["torch_checkpoint"], cfg)
-    nmodel = load_model("chest-l2-sobel", ROOT)
-    x_np = make_seed(28)
-    x_t = torch.from_numpy(x_np)[None]
-    with torch.no_grad():
-        for _ in range(10):
-            x_t = tmodel(x_t)
-            nxt = nmodel.step(x_np, fire_rate=1.0)
-            assert isinstance(nxt, np.ndarray)
-            x_np = nxt
-    assert np.allclose(x_t[0].numpy(), x_np, atol=1e-4)
+def test_a_stopped_run_resumes_exactly(tmp_path: Path) -> None:
+    whole = train(tiny(tmp_path / "whole", lr_drop_at=3))
+    train(tiny(tmp_path / "parts", lr_drop_at=3, iterations=2))
+    parts = train(tiny(tmp_path / "parts", lr_drop_at=3), resume=True)
+    assert all(np.array_equal(a, weights(parts)[k]) for k, a in weights(whole).items())
+    assert (whole / "losses.csv").read_text() == (parts / "losses.csv").read_text()
 
 
-@pytest.mark.parametrize("name", ["sobel", "scharr", "gaussian", "laplacian", "mean"])
-def test_kernel_matches_original_construction(name: str) -> None:
-    f = {
-        "sobel": ([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], 8.0),
-        "scharr": ([[-3, 0, 3], [-10, 0, 10], [-3, 0, 3]], 16.0),
-        "gaussian": ([[1, 2, 1], [2, 4, 2], [1, 2, 1]], 16.0),
-        "laplacian": ([[0, 1, 0], [1, -4, 1], [0, 1, 0]], 8.0),
-        "mean": ([[1, 1, 1], [1, 1, 1], [1, 1, 1]], 9.0),
-    }[name]
-    filt = torch.tensor(f[0])
-    identity = torch.tensor([[0, 0, 0], [0, 1, 0], [0, 0, 0]], dtype=torch.float32)
-    original = torch.stack([identity, filt / f[1], filt.t() / f[1]], dim=0)
-    original = original.repeat((16, 1, 1))[:, None, ...]
-    assert torch.equal(TorchNCA(NCAConfig(filter=name)).kernel, original)
+def test_a_run_is_not_overwritten_or_resumed_with_other_settings(tmp_path: Path) -> None:
+    train(tiny(tmp_path))
+    with pytest.raises(FileExistsError):
+        train(tiny(tmp_path))
+    with pytest.raises(ValueError, match="learning_rate"):
+        train(tiny(tmp_path, learning_rate=0.5), resume=True)
+    with pytest.raises(FileNotFoundError):
+        train(tiny(tmp_path, seed=9), resume=True)
 
 
-def test_fire_rate_is_honoured_and_generator_controls_it() -> None:
-    entry = next(m for m in MANIFEST if m["id"] == "chest-l2-sobel")
-    x = torch.from_numpy(make_seed(28))[None]
-    outs = []
-    for _ in range(2):
-        g = torch.Generator().manual_seed(3)
-        m = TorchNCA.load(ROOT / entry["torch_checkpoint"], NCAConfig(fire_rate=0.3), generator=g)
-        with torch.no_grad():
-            outs.append(m(m(x)))
-    assert torch.equal(outs[0], outs[1])
-    m0 = TorchNCA.load(ROOT / entry["torch_checkpoint"], NCAConfig(fire_rate=1e-9))
-    with torch.no_grad():
-        assert torch.equal(m0(x), x)  # (almost) nothing fires, so the state is unchanged
+def test_a_few_iterations_reduce_the_loss(tmp_path: Path) -> None:
+    cfg = tiny(tmp_path, regime="growing", iterations=40, max_steps=12, min_steps=12, save_every=40)
+    train(cfg)
+    rows = (cfg.run_dir / "losses.csv").read_text().splitlines()[1:]
+    losses = [float(row.split(",")[1]) for row in rows]
+    assert np.mean(losses[-5:]) < 0.9 * np.mean(losses[:5])
 
 
-def test_losses() -> None:
-    assert set(LOSSES) == {"l1", "l2", "manhattan", "hinge"}
-    target = torch.zeros(2, 4, 3, 3)
-    cs = torch.ones(2, 16, 3, 3)
-    assert get_loss("L2")(target, cs)[1].item() == 1.0
-    assert get_loss("Manhattan")(target, cs)[0].tolist() == [36.0, 36.0]
-    assert get_loss("l1")(target, cs)[1].item() == 1.0
-    assert get_loss("HINGE")(target, cs)[1].item() == pytest.approx(0.5)
-    with pytest.raises(ValueError):
-        get_loss("mse")
+def test_publish_adds_a_model_that_the_package_can_load(tmp_path: Path) -> None:
+    for folder in ("models/nca", "assets/nca/animations"):
+        (tmp_path / folder).mkdir(parents=True)
+    shutil.copy(ROOT / "models/nca/manifest.json", tmp_path / "models/nca/manifest.json")
+    cfg = tiny(tmp_path / "runs")
+    train(cfg)
+    assert publish(cfg, tmp_path) == "tiny-s0"
+    entry = next(m for m in load_manifest(tmp_path) if m["id"] == "tiny-s0")
+    assert entry["regime"] == "regenerating" and entry["trained_with_damage"] is True
+    assert (tmp_path / entry["animation"]).is_file()
+    assert np.array_equal(load_model("tiny-s0", tmp_path).w1, weights(cfg.run_dir)["w1"])
 
 
-def test_config_validation() -> None:
-    with pytest.raises(ValueError):
-        resolve_config({"id": "x"})
-    with pytest.raises(ValueError):
-        resolve_config({"id": "x", "target_path": "t.png", "bogus": 1})
-    with pytest.raises(ValueError):
-        resolve_config({"id": "x", "target_path": "t.png", "loss": "mse"})
-    cfg = resolve_config({"id": "x", "target_path": "t.png", "loss": "L2"})
-    assert cfg["fire_rate"] == 0.5 and cfg["device"] is None and cfg["target"] == "t"
+# --- configs --------------------------------------------------------------------------------------
 
 
-def _smoke_cfg(tmp_path: Path, **kw) -> dict:
-    return {
-        "id": "smoke", "target_path": str(ROOT / "assets/nca/targets/chest.png"),
-        "device": "cpu", "iterations": 2, "pool_size": 8, "batch_size": 2, "damage": True,
-        "out_dir": str(tmp_path / "models"), "runs_dir": str(tmp_path / "runs"),
-        "animation_dir": str(tmp_path / "gifs"), **kw,
-    }  # fmt: skip
+@pytest.mark.parametrize(
+    "path", sorted((ROOT / "configs/nca").glob("*.yaml")), ids=lambda p: p.stem
+)
+def test_committed_configs_are_valid(path: Path) -> None:
+    cfg = TrainConfig(**yaml.safe_load(path.read_text(encoding="utf-8")))
+    assert cfg.id == path.stem
+    assert (ROOT / cfg.target_path).is_file()
 
 
-def test_smoke_train_writes_checkpoint_npz_and_logs(tmp_path: Path) -> None:
-    pt = train(_smoke_cfg(tmp_path))
-    assert pt == tmp_path / "models" / "smoke.pt"
-    assert pt.is_file() and (tmp_path / "models" / "smoke.npz").is_file()
-    assert (tmp_path / "gifs" / "smoke.gif").is_file()
-    rows = (tmp_path / "runs" / "smoke" / "losses.csv").read_text().splitlines()
-    assert rows[0] == "iteration,loss" and len(rows) == 3
-    meta = json.loads((tmp_path / "runs" / "smoke" / "config.json").read_text())
-    assert meta["config"]["seed"] == 0 and "torch" in meta["meta"]
-    model = TorchNCA.load(pt)  # strict load of what we just wrote
-    assert model.numpy_weights()["w1"].shape == (128, 48)
-
-
-def test_training_is_seeded(tmp_path: Path) -> None:
-    a = train(_smoke_cfg(tmp_path / "a", seed=5, animation=False))
-    b = train(_smoke_cfg(tmp_path / "b", seed=5, animation=False))
-    c = train(_smoke_cfg(tmp_path / "c", seed=6, animation=False))
-    sa, sb, sc = (torch.load(p, weights_only=True) for p in (a, b, c))
-    assert all(torch.equal(sa[k], sb[k]) for k in sa)
-    assert any(not torch.equal(sa[k], sc[k]) for k in sa)
-
-
-def test_optional_flags_and_padding_and_no_pool(tmp_path: Path) -> None:
-    cfg = _smoke_cfg(tmp_path, grad_norm=True, lr_schedule={"milestones": [1], "gamma": 0.5},
-                     padding=4, batch_size=1, animation=False)  # fmt: skip
-    pt = train(cfg)  # batch_size 1 also exercises the "fewer than 3 samples to damage" path
-    assert pt.is_file()
-    pt2 = train(_smoke_cfg(tmp_path / "np", use_pool=False, animation=False))
-    assert pt2.is_file()
-
-
-def test_manifest_is_updated_when_present(tmp_path: Path) -> None:
-    models = tmp_path / "models"
-    models.mkdir()
-    shutil.copy(ROOT / "models/nca/manifest.json", models / "manifest.json")
-    train(_smoke_cfg(tmp_path, animation=False))
-    entries = json.loads((models / "manifest.json").read_text())
-    assert [e["id"] for e in entries] == sorted(e["id"] for e in entries)
-    smoke = next(e for e in entries if e["id"] == "smoke")
-    assert smoke["trained_with_damage"] is True and smoke["animation"] is None
-    assert len(entries) == 26
+@pytest.mark.parametrize(
+    "bad",
+    [{"bogus": 1}, {"loss": "mse"}, {"filter": "blur"}, {"batch_size": 7}, {"min_steps": 6},
+     {"id": "../escape"}, {"fire_rate": 0.0}],
+    ids=lambda b: next(iter(b)),
+)  # fmt: skip
+def test_bad_configs_are_refused(tmp_path: Path, bad: dict) -> None:
+    with pytest.raises(ValidationError):
+        tiny(tmp_path, **bad)

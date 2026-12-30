@@ -1,24 +1,30 @@
-# P14: NCA retraining (GPU recommended)
+# P14: NCA retraining with our own code and targets
 
 **Tier:** Could · **Prereqs:** P08, P12 · **Extra:** `[train]`
 
-**Why:** (1) The current targets are opaque 28×28 squares, so "growth" is filling a square. (2) Every configuration was trained once, so the P12 filter/loss conclusions are confounded with training luck.
+**Why:** (1) 24 of the 25 published models are copies from a repository without a licence, so they have to be replaced. (2) Their targets are opaque squares, so "growth" is filling a square. (3) Every configuration was trained once, so the P12 conclusions about filters are mixed up with training luck.
 
-**Cost estimate:** one iteration ≈ batch 8 × ~80 steps × 72² cells × ~8.2K MACs × 3 (forward + backward) ≈ 8×10¹⁰ FLOP. That's roughly 1–3 s on a laptop CPU and much faster on a GPU, so 8000 iterations ≈ 4–6 h CPU per model. **Use a free Colab/Kaggle GPU.** Add `scripts/colab_train.ipynb`, a 5-cell notebook that clones the repo, runs `pip install -e .[train]`, runs `cellauto nca train --config ...`, and downloads `models/nca/*.npz`. It's a thin wrapper; all logic stays in the package.
+**Changed on 2026-12-30:** the plan was a cloud GPU, 40 px emoji and 8000 iterations. It is now a laptop, 32 px drawings of our own on a 48 × 48 grid, and 2000 iterations. No emoji are downloaded.
 
-## Experiments (each a YAML in `configs/nca/`; each run writes `runs/<id>/`)
-1. **Shaped targets:** add `assets/nca/targets/` RGBA targets with real transparency:
-   - 2–3 Noto Emoji PNGs (Apache-2.0; e.g. 🦎 U+1F98E, 🦋 U+1F98B), downloaded once to `assets/nca/targets/emoji_<code>.png`, resized to 40 px, padding 16. This mirrors Distill so the results are comparable.
-   - One MedMNIST image with a circular alpha mask, to keep the medical thread.
-   - If the network is blocked, ask the user to provide the files. Don't synthesise fake "emoji".
-2. **Distill's three regimes** on one target: growing (no pool), persistent (pool), regenerating (pool + damage). Evaluate each with the P12 protocol (regen only applies where it's meaningful).
-3. **Training-seed variance:** rerun the filter ablation (sobel, scharr, laplacian) × 3 training seeds on one shaped target. Now the CIs include training variance, and you can re-check the filter effect properly.
-4. **Optimisation ablation:** `grad_norm` on/off × `lr_schedule` on/off (2×2, 3 seeds).
-5. **Could, isotropy:** laplacian-only perception with a symmetry-breaking seed. Mordvintsev, Randazzo & Fouts, *Growing Isotropic NCA*, arXiv:2205.01681 (2022), show isotropic NCAs need structured seeds to break symmetry. Read the paper and implement the simplest variant (e.g. a two-cell seed with different hidden states). This ties the repo's original isotropic-filter failure to the literature.
+## Done
+- `src/cellauto/nca/training/` written from the Distill article and its authors' notebook (Apache-2.0). It replaces the P08 port.
+- Targets with transparency, drawn by `scripts/draw_targets.py`: `leaf` (no symmetry), `butterfly` (mirror symmetry), `rpentomino` (hard edges).
+- Configs in `configs/nca/`. A run writes `runs/<id>-s<seed>/`.
 
-## Output
-New checkpoints go through the manifest (ids like `lizard-l2-sobel-regen-s0`). P12's evaluation runs on them, and the export adds them to `nca/models.json` automatically. **No frontend change is needed**, because the model picker is data-driven.
+## To do
+1. **Time it.** Copy a config, set `iterations: 20`, `save_every: 10` and another `id`, and run it on an idle machine. One iteration unrolls up to 96 steps of 8 samples on 2304 cells, so watch memory as well as time; `batch_size: 4` halves it.
+2. **Train** each config with `--seed 0`, `1` and `2`: 21 runs, one at a time.
 
-Add `docs/model_cards/nca.md` entries for every new model.
+   | Question | Configs |
+   |---|---|
+   | What do the pool and the damage teach? | `leaf-growing`, `leaf-persistent`, `leaf-regenerating` |
+   | Does the filter matter once training luck is measured? | `leaf-regenerating`, `-scharr`, `-laplacian` |
+   | Does the recipe work for other shapes? | `butterfly-regenerating`, `rpentomino-regenerating` |
 
-**Commit:** one per experiment, e.g. `exp(nca): regenerating lizard, 3 training seeds`
+3. **Evaluate** with the P12 protocol. Report the spread between training seeds separately from the spread between runs of one model. The comparisons in `evaluate.py` are written for the old model ids and need new ones.
+4. **Publish** with `--resume --publish`, which copies a finished run into `models/nca/` and the manifest. Then remove the 25 old models, their GIFs and targets, and add the licence (D5).
+5. Rewrite the model card, `content/nca.md` and REPORT §5 from the new results.
+
+## Could
+- **Gradient normalisation and learning-rate drop**, on and off, 3 seeds (`normalise_gradients`, `lr_drop_at`).
+- **Isotropy:** laplacian-only perception with a seed that breaks the symmetry. See Mordvintsev, Randazzo and Fouts, *Growing Isotropic NCA*, arXiv:2205.01681 (2022).

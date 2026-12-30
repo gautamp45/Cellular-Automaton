@@ -64,7 +64,7 @@ Other commands:
 ```bash
 cellauto analyze {eca-atlas|lifelike-atlas|inference-study|nca-eval} [--quick]
 cellauto experiment learnability [--quick]  # needs PyTorch
-cellauto nca train --config configs/nca/chest-l2-sobel-damage.yaml
+cellauto nca train --config configs/nca/leaf-regenerating.yaml --seed 0   # needs PyTorch; --resume continues
 cellauto export-web --check                 # check the generated web data is current
 ```
 
@@ -103,15 +103,15 @@ experiments/    archived legacy code (a CA stream-cipher experiment), not mainta
 
 ## Status
 
-The Python package, its web data, the report and the website are written. The website is in [`web/`](web) and online at <https://gautamp45.github.io/Cellular-Automaton/>. Still open: replacing the borrowed neural CA code and models with our own, trained with several seeds. See the [progress log](docs/plan/STATUS.md).
+The Python package, its web data, the report and the website are written. The website is in [`web/`](web) and online at <https://gautamp45.github.io/Cellular-Automaton/>. Still open: replacing the borrowed neural CA models with our own, trained with several seeds. The training code for that is ready. See the [progress log](docs/plan/STATUS.md).
 
 ## Background and credits
 
 This began in 2023 as university research on cellular automata at NMIMS. In October 2026 it was rebuilt as a tested package using Claude Code; the commit history shows which commits those are. The original encryption experiment is archived in [`experiments/`](experiments).
 
 - **Lenia:** Bert Wang-Chak Chan, [Chakazul/Lenia](https://github.com/Chakazul/Lenia) (MIT), source of the Orbium presets
-- **Neural CA method:** Mordvintsev, Randazzo, Niklasson and Levin, [*Growing Neural Cellular Automata*](https://distill.pub/2020/growing-ca/), Distill 2020
-- **Neural CA code, models and pictures:** [erikhelmut/neural-cellular-automata](https://github.com/erikhelmut/neural-cellular-automata) (2023). The training code here is adapted from it. 24 of the 25 trained models, their original animations and the three target images are exact copies. The 25th, `chest-l2-sobel-damage`, was trained separately with the same code. The evaluation of all 25, the numpy version and the browser version were written for this project
-- **Target images:** 28 × 28 images from [MedMNIST](https://medmnist.com/)
+- **Neural CA method:** Mordvintsev, Randazzo, Niklasson and Levin, [*Growing Neural Cellular Automata*](https://distill.pub/2020/growing-ca/), Distill 2020. The training code follows the article and the [notebook](https://github.com/google-research/self-organising-systems) its authors published (Apache-2.0)
+- **Neural CA models and pictures:** [erikhelmut/neural-cellular-automata](https://github.com/erikhelmut/neural-cellular-automata) (2023). 24 of the 25 trained models, their original animations and the `blood`, `chest` and `retina` target images are exact copies, and the filters and losses they compare are its choice. The 25th, `chest-l2-sobel-damage`, was trained separately with the same code. The evaluation of all 25, the numpy version and the browser version were written for this project
+- **Target images:** those three are 28 × 28 images from [MedMNIST](https://medmnist.com/); `leaf`, `butterfly` and `rpentomino` are drawn by [`scripts/draw_targets.py`](scripts/draw_targets.py)
 
-There is no licence file yet. `pyproject.toml` says MIT, but that can't cover the neural CA parts listed above: the repository they come from has no licence, so its author keeps all rights. They are due to be replaced.
+There is no licence file yet. `pyproject.toml` says MIT, but that can't cover the neural CA models and pictures listed above: the repository they come from has no licence, so its author keeps all rights. They are due to be replaced.

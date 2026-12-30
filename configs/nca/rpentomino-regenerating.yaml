@@ -1,0 +1,8 @@
+# A third shape, with hard edges and flat colours.
+# cellauto nca train --config configs/nca/rpentomino-regenerating.yaml --seed 0     (then seeds 1 and 2)
+id: rpentomino-regenerating
+target_path: assets/nca/targets/rpentomino.png
+regime: regenerating
+iterations: 2000
+lr_drop_at: 1500
+pool_size: 512

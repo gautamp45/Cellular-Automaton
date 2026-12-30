@@ -125,15 +125,22 @@ def _cmd_nca_train(a: argparse.Namespace) -> int:
     try:
         import yaml
 
-        from cellauto.nca.training.train import train
+        from cellauto.nca.training.train import TrainConfig, publish, train
     except ImportError:
         raise CliError('training needs PyTorch and PyYAML: pip install -e ".[train]"') from None
     with open(a.config, encoding="utf-8") as f:
         config = yaml.safe_load(f)
     if not isinstance(config, dict):
         raise CliError(f"{a.config} must contain a mapping")
-    path = train(config)
-    print(f"saved {path}")
+    if a.seed is not None:
+        config["seed"] = a.seed
+    try:
+        cfg = TrainConfig(**config)
+        print(f"saved {train(cfg, resume=a.resume)}")
+    except (ValueError, FileNotFoundError, FileExistsError) as e:
+        raise CliError(str(e)) from None
+    if a.publish:
+        print(f"published {publish(cfg, Path.cwd())}")
     return 0
 
 
@@ -310,6 +317,10 @@ def build_parser() -> argparse.ArgumentParser:
     nt = nsub.add_parser("train", help="train an NCA from a YAML config (needs the [train] extra)")
     nt.set_defaults(func=_cmd_nca_train)
     nt.add_argument("--config", required=True, help="YAML config; paths are relative to the CWD")
+    nt.add_argument("--seed", type=int, default=None, help="override the config's seed")
+    nt.add_argument("--resume", action="store_true", help="continue a stopped run")
+    nt.add_argument("--publish", action="store_true",
+                    help="copy the finished model into models/nca and its manifest")  # fmt: skip
 
     ex = add("export-web", "write (or --check) the static data backend", _cmd_export_web)
     ex.add_argument("--out", default=None, help="output dir (default: <repo>/web/public/data)")

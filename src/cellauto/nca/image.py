@@ -1,4 +1,8 @@
-"""Image and state helpers for the NCA (numpy, channel-first float32)."""
+"""Image and state helpers for the NCA (numpy, channel-first float32).
+
+The seed, the compositing over white and the damage disc are those of the Distill article's
+notebook (google-research/self-organising-systems, Apache-2.0).
+"""
 
 from __future__ import annotations
 

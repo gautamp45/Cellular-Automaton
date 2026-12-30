@@ -1,0 +1,8 @@
+# No pool: does the pattern still hold after it has formed?
+# cellauto nca train --config configs/nca/leaf-growing.yaml --seed 0     (then seeds 1 and 2)
+id: leaf-growing
+target_path: assets/nca/targets/leaf.png
+regime: growing
+iterations: 2000
+lr_drop_at: 1500
+pool_size: 512

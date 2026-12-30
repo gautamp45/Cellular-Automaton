@@ -1,0 +1,9 @@
+# Filter comparison, symmetric: a cell cannot tell which way is which.
+# cellauto nca train --config configs/nca/leaf-regenerating-laplacian.yaml --seed 0     (then seeds 1 and 2)
+id: leaf-regenerating-laplacian
+target_path: assets/nca/targets/leaf.png
+regime: regenerating
+filter: laplacian
+iterations: 2000
+lr_drop_at: 1500
+pool_size: 512

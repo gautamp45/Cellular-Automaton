@@ -31,7 +31,7 @@ flowchart LR
 |---|---|
 | `engines/` | `elementary`, `lifelike` and `lenia` simulators |
 | `catalog/` | Named rules, patterns and presets; the RLE parser |
-| `nca/` | Neural CA: perception filters, numpy inference, checkpoints, evaluation; `training/` holds the PyTorch port |
+| `nca/` | Neural CA: perception filters, numpy inference, checkpoints, evaluation; `training/` holds the PyTorch training code |
 | `analysis/` | Symmetry, surjectivity, mean field, the two behaviour atlases, statistics |
 | `inference/` | Recovering a rule: Bayesian, exhaustive, by gradient descent; the exact ReLU compiler |
 | `learnability/` | Can gradient descent find a network that plays Life? |
