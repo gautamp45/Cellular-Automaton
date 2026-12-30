@@ -22,6 +22,7 @@ A Python package for cellular automata, from simple hand-written rules to rules 
 - **The perception filter matters.** Models using direction-aware filters (Sobel, Scharr) learned their target image, except those trained with Hinge loss. None of the nine models using symmetric filters did.
 - **Recovering a rule gets hard quickly.** When each observation is one step apart, gradient descent recovered the rule in every noise-free trial. At four steps apart it succeeded in 8%.
 - **Every life-like rule is a small neural network.** A compiler turns any of the 262,144 rules into an exact ReLU network with at most 17 hidden units. Life takes four.
+- **Training can find such a network.** With four hidden units, gradient descent learned to play Life exactly in 21 of 30 runs. With 12 or more units it did every time.
 - **A classic density estimate fails for Life.** Treating cells as independent predicts that 37% stay alive. In simulation 6% do.
 
 Each neural CA was trained only once, so some differences between models could be training luck. The [technical report](docs/REPORT.md) explains the methods, and the full numbers are in [`results/`](results).
@@ -102,7 +103,7 @@ experiments/    archived legacy code (a CA stream-cipher experiment), not mainta
 
 ## Status
 
-The Python package, its web data, the report and the website are written. The website is in [`web/`](web) and runs locally; it isn't published yet. Still open: the results of the learnability study, and retraining the neural CAs with several seeds on a GPU. See the [progress log](docs/plan/STATUS.md).
+The Python package, its web data, the report and the website are written. The website is in [`web/`](web) and runs locally; it isn't published yet. Still open: retraining the neural CAs with several seeds on a GPU. See the [progress log](docs/plan/STATUS.md).
 
 ## Background and credits
 

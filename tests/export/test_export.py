@@ -61,6 +61,7 @@ SCHEMA_OF = {
     "lifelike/atlas_summary.json": "lifelike_atlas_meta",
     "inference/relu_examples.json": "relu_examples",
     "inference/study.json": "inference_study",
+    "learnability/results.json": "learnability",
     "lifelike/rules.json": "lifelike_rules",
     "lifelike/patterns.json": "lifelike_patterns",
     "lenia/presets.json": "lenia_presets",
@@ -79,7 +80,7 @@ def test_every_json_validates_against_its_model(files: dict[str, bytes]) -> None
         elif path.startswith("fixtures/"):
             Fixture.model_validate_json(data)
     assert set(SCHEMA_OF.values()) | {
-        "nca_weights", "fixture", "binary_table_header", "nca_evaluation", "learnability",
+        "nca_weights", "fixture", "binary_table_header", "nca_evaluation",
     } == set(TOP_LEVEL)  # fmt: skip
 
 
@@ -237,6 +238,22 @@ def test_inference_study_dataset(files: dict[str, bytes]) -> None:
         d for d in json.loads(files["index.json"])["datasets"] if d["id"] == "inference_study"
     )
     assert ref["produced_by"] == "cellauto analyze inference-study"
+
+
+def test_learnability_dataset(files: dict[str, bytes]) -> None:
+    got = json.loads(files["learnability/results.json"])
+    src = json.loads((ROOT / "results" / "learnability.json").read_text())
+    assert got == src["results"]
+    assert got["protocol"]["widths"] == [c["width"] for c in got["by_width"]]
+    assert [c["sigma"] for c in got["compiled_init"]] == got["protocol"]["noise_sigmas"]
+    cells = got["by_width"] + got["compiled_init"] + got["planted_init"]
+    assert len(src["runs"]) == len(cells) * 30
+    for c in cells:
+        assert c["n_seeds"] == 30 and c["success_rate"] == c["n_success"] / 30
+        assert c["ci_low"] <= c["success_rate"] <= c["ci_high"]
+        assert len(c["loss_curve"]["median"]) == len(got["curve_steps"])
+    # training that starts on the exact solution stays there
+    assert got["compiled_init"][0]["sigma"] == 0.0 and got["compiled_init"][0]["n_exact"] == 30
 
 
 def test_nca_evaluation_dataset(files: dict[str, bytes]) -> None:
