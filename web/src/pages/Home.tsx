@@ -8,6 +8,7 @@ const CARDS = [
   { href: "#/eca", kicker: "One dimension", title: "1D explorer", color: "var(--amber)", text: "All 256 elementary rules: toggle bits, watch space-time diagrams, and count the ways to run them backwards." },
   { href: "#/life", kicker: "Two dimensions", title: "Life-like playground", color: "var(--mint)", text: "Draw, load patterns, edit birth and survival rules, and compare the mean-field prediction with what happens." },
   { href: "#/atlas", kicker: "Rule space", title: "Atlas of 131,072 rules", color: "var(--sky)", text: "Every B0-free life-like rule placed by its behaviour. Pick a dot and run it." },
+  { href: "#/nca", kicker: "Learned rules", title: "Neural CA lab", color: "var(--violet)", text: "A tiny network in every cell grows an image from one seed. Damage it and watch it repair." },
 ];
 
 function Banner() {
