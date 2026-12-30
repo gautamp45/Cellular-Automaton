@@ -79,7 +79,7 @@ def test_every_json_validates_against_its_model(files: dict[str, bytes]) -> None
         elif path.startswith("fixtures/"):
             Fixture.model_validate_json(data)
     assert set(SCHEMA_OF.values()) | {
-        "nca_weights", "fixture", "binary_table_header", "nca_evaluation",
+        "nca_weights", "fixture", "binary_table_header", "nca_evaluation", "learnability",
     } == set(TOP_LEVEL)  # fmt: skip
 
 

@@ -271,6 +271,19 @@ def _inference_study(b: _Builder) -> None:
     )  # fmt: skip
 
 
+def _learnability(b: _Builder) -> None:
+    path = b.repo_root / "results" / "learnability.json"
+    if not path.is_file():
+        return
+    b.add_json(
+        "learnability/results.json", "learnability", "learnability",
+        json.loads(path.read_text())["results"],
+        "Learnability of Life",
+        "How often gradient descent finds a network that plays Life, versus network width.",
+        produced_by="cellauto experiment learnability",
+    )  # fmt: skip
+
+
 def _lenia(b: _Builder) -> None:
     presets = []
     for p in lenia_presets():
@@ -438,6 +451,7 @@ _BUILDERS: list[Callable[[_Builder], None]] = [
     _lifelike_atlas,
     _inference,
     _inference_study,
+    _learnability,
     _lenia,
     _nca,
     _nca_evaluation,

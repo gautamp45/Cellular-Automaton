@@ -211,7 +211,7 @@ def additive_coefficients(rule: int) -> tuple[int, int, int]:
 
 def gf2_transition_matrix(rule: int, n: int) -> npt.NDArray[np.uint8]:
     """The linear map of an additive rule on a ring of ``n`` cells, as an ``n x n`` 0/1 matrix."""
-    a, b, d = additive_coefficients(rule)
+    a, b, d = (np.uint8(c) for c in additive_coefficients(rule))
     n = check_int_range("n", n, 1, 4096)
     m = np.zeros((n, n), dtype=np.uint8)
     for i in range(n):

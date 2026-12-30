@@ -28,6 +28,7 @@ TOP_LEVEL: dict[str, Any] = {
     "relu_examples": m.ReluExamples,
     "inference_study": m.InferenceStudy,
     "nca_evaluation": m.NcaEvaluation,
+    "learnability": m.LearnabilityResults,
 }
 
 
