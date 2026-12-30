@@ -64,6 +64,7 @@ def bootstrap_ci(
         raise ValueError("x must be a non-empty 1-D array")
     rng = np.random.default_rng(seed)
     samples = a[rng.integers(0, a.size, size=(n_boot, a.size))]
+    stats: npt.NDArray[np.float64]
     try:
         stats = np.asarray(stat(samples, axis=1), dtype=np.float64)
     except TypeError:

@@ -41,10 +41,10 @@ cellauto experiment learnability [--quick] [--workers N]
 python scripts/make_figures.py          # docs/media/*.png for docs/REPORT.md, from results/ ([docs] extra)
 ```
 Runtimes, the new-dataset recipe and the numbers to quote are in `docs/plan/STATUS.md`.
-CI runs numpy 2.2.x on Python 3.10/3.12 (the sandbox has newer numpy): also check `PYTHONPATH=/tmp/np22 python3 -m mypy src` after `pip install --target /tmp/np22 numpy==2.2.6` (HANDOFF §5).
+CI runs numpy 2.2.x on Python 3.10 and the newest numpy on 3.12, and their type stubs differ. Check mypy against both: `pip install --target /tmp/np22 numpy==2.2.6`, then `PYTHONPATH=/tmp/np22 python3 -m mypy src` (HANDOFF §5).
 If `pytest` can't import `cellauto`, you're hitting the uv-tool shim in `/root/.local/bin`. Use `python3 -m pytest` (HANDOFF §3).
 
-On a laptop, a plain virtual environment works: `uv venv && uv pip install -e ".[dev,train,docs]"`. Newer numpy stubs (seen with 2.6.0) make mypy report 4 errors in old code; check types against 2.2.6 as above.
+On a laptop, a plain virtual environment works: `uv venv && uv pip install -e ".[dev,train,docs]"`.
 
 ## Environment quick facts (cloud sandbox)
 
