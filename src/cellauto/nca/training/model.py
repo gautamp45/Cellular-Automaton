@@ -1,5 +1,7 @@
 """PyTorch NCA, architecturally identical to the 2023 model (all 25 checkpoints load strictly).
 
+Adapted from https://github.com/erikhelmut/neural-cellular-automata (2023, no licence).
+
 Changes from the original: ``fire_rate`` is honoured (N2); the perception kernel is a
 non-persistent buffer built from :func:`cellauto.nca.spec.perception_kernels` (N3); the fire mask
 can use an explicit ``torch.Generator`` (N4).

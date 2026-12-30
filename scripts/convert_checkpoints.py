@@ -22,10 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models" / "nca"
 LOSSES = ("hinge", "l1", "l2", "manhattan")
 FILTERS = ("sobel", "scharr", "gaussian", "laplacian", "mean")
-PROVENANCE = (
-    "trained 2023 with neural-cellular-automata/src/train.py "
-    "(1000 iterations, lr 2e-3, batch 8, pool 1024)"
-)
+UPSTREAM = "github.com/erikhelmut/neural-cellular-automata"
+RECIPE = "(2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
+TRAINED_HERE = {"chest-l2-sobel-damage"}
 
 
 def load_pt_state_dict(path: str | Path) -> dict[str, np.ndarray]:
@@ -99,7 +98,11 @@ def manifest_entry(model_id: str) -> dict[str, object]:
         "weights": f"models/nca/{model_id}.npz",
         "torch_checkpoint": f"models/nca/{model_id}.pt",
         "animation": f"assets/nca/animations/{model_id}.gif",
-        "provenance": PROVENANCE,
+        "provenance": (
+            f"trained with the code of {UPSTREAM} {RECIPE}"
+            if model_id in TRAINED_HERE
+            else f"copied from {UPSTREAM} {RECIPE}"
+        ),
     }
 
 

@@ -7,6 +7,8 @@ In a neural cellular automaton every cell carries 16 numbers and runs the same t
 
 Choose a trained model, change how often cells fire, and click the grid to damage it.
 
+24 of these 25 models were trained by Erik Helmut and come from [erikhelmut/neural-cellular-automata](https://github.com/erikhelmut/neural-cellular-automata). The other one was trained with the same code. The evaluation below is ours.
+
 ## How the models were evaluated
 
 Every one of the 25 trained models was grown from a single seed cell for 1000 steps, 30 times, with a different random firing pattern each time. At step 300 a random disc of cells is erased, and the model has to regrow it. The damage is the same for a given seed across all models, so comparisons between models are paired: they differ only in the model, never in the luck of the draw.

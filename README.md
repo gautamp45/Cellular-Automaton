@@ -13,7 +13,7 @@ A Python package for cellular automata, from simple hand-written rules to rules 
 | **Elementary (1D)** | Run all 256 rules and study their symmetry, reversibility and long-term behaviour |
 | **Life-like (2D)** | Run Game of Life and 26 other named rules, or explore an atlas of 131,072 rules |
 | **Lenia** | Simulate smooth, continuous "creatures" such as Orbium |
-| **Neural CA** | Grow and repair small images with 25 trained models; no PyTorch needed to run them |
+| **Neural CA** | Grow and repair small images with 25 trained models (24 are Erik Helmut's, see [credits](#background-and-credits)); no PyTorch needed to run them |
 | **Rule recovery** | Work out a life-like rule from observed patterns, by exhaustive search or by gradient descent |
 
 ## Findings
@@ -103,14 +103,15 @@ experiments/    archived legacy code (a CA stream-cipher experiment), not mainta
 
 ## Status
 
-The Python package, its web data, the report and the website are written. The website is in [`web/`](web) and runs locally; it isn't published yet. Still open: retraining the neural CAs with several seeds on a GPU. See the [progress log](docs/plan/STATUS.md).
+The Python package, its web data, the report and the website are written. The website is in [`web/`](web) and online at <https://gautamp45.github.io/Cellular-Automaton/>. Still open: replacing the borrowed neural CA code and models with our own, trained with several seeds. See the [progress log](docs/plan/STATUS.md).
 
 ## Background and credits
 
-This began in 2023 as university research on cellular automata at NMIMS, with contributions from Manan Shah. In October 2026 it was rebuilt as a tested package using Claude Code; the commit history shows which commits those are. The original encryption experiment is archived in [`experiments/`](experiments).
+This began in 2023 as university research on cellular automata at NMIMS. In October 2026 it was rebuilt as a tested package using Claude Code; the commit history shows which commits those are. The original encryption experiment is archived in [`experiments/`](experiments).
 
 - **Lenia:** Bert Wang-Chak Chan, [Chakazul/Lenia](https://github.com/Chakazul/Lenia) (MIT), source of the Orbium presets
-- **Neural CA:** Mordvintsev, Randazzo, Niklasson and Levin, [*Growing Neural Cellular Automata*](https://distill.pub/2020/growing-ca/), Distill 2020
+- **Neural CA method:** Mordvintsev, Randazzo, Niklasson and Levin, [*Growing Neural Cellular Automata*](https://distill.pub/2020/growing-ca/), Distill 2020
+- **Neural CA code, models and pictures:** [erikhelmut/neural-cellular-automata](https://github.com/erikhelmut/neural-cellular-automata) (2023). The training code here is adapted from it. 24 of the 25 trained models, their original animations and the three target images are exact copies. The 25th, `chest-l2-sobel-damage`, was trained separately with the same code. The evaluation of all 25, the numpy version and the browser version were written for this project
 - **Target images:** 28 × 28 images from [MedMNIST](https://medmnist.com/)
 
-`pyproject.toml` declares the MIT licence. The licence file is pending confirmation from all contributors.
+There is no licence file yet. `pyproject.toml` says MIT, but that can't cover the neural CA parts listed above: the repository they come from has no licence, so its author keeps all rights. They are due to be replaced.

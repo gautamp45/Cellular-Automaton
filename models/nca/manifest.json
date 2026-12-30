@@ -14,7 +14,7 @@
     "weights": "models/nca/blood-hinge-sobel.npz",
     "torch_checkpoint": "models/nca/blood-hinge-sobel.pt",
     "animation": "assets/nca/animations/blood-hinge-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "blood-l1-sobel",
@@ -31,7 +31,7 @@
     "weights": "models/nca/blood-l1-sobel.npz",
     "torch_checkpoint": "models/nca/blood-l1-sobel.pt",
     "animation": "assets/nca/animations/blood-l1-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "blood-l2-gaussian",
@@ -48,7 +48,7 @@
     "weights": "models/nca/blood-l2-gaussian.npz",
     "torch_checkpoint": "models/nca/blood-l2-gaussian.pt",
     "animation": "assets/nca/animations/blood-l2-gaussian.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "blood-l2-laplacian",
@@ -65,7 +65,7 @@
     "weights": "models/nca/blood-l2-laplacian.npz",
     "torch_checkpoint": "models/nca/blood-l2-laplacian.pt",
     "animation": "assets/nca/animations/blood-l2-laplacian.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "blood-l2-mean",
@@ -82,7 +82,7 @@
     "weights": "models/nca/blood-l2-mean.npz",
     "torch_checkpoint": "models/nca/blood-l2-mean.pt",
     "animation": "assets/nca/animations/blood-l2-mean.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "blood-l2-scharr",
@@ -99,7 +99,7 @@
     "weights": "models/nca/blood-l2-scharr.npz",
     "torch_checkpoint": "models/nca/blood-l2-scharr.pt",
     "animation": "assets/nca/animations/blood-l2-scharr.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "blood-l2-sobel",
@@ -116,7 +116,7 @@
     "weights": "models/nca/blood-l2-sobel.npz",
     "torch_checkpoint": "models/nca/blood-l2-sobel.pt",
     "animation": "assets/nca/animations/blood-l2-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "blood-manhattan-sobel",
@@ -133,7 +133,7 @@
     "weights": "models/nca/blood-manhattan-sobel.npz",
     "torch_checkpoint": "models/nca/blood-manhattan-sobel.pt",
     "animation": "assets/nca/animations/blood-manhattan-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "chest-hinge-sobel",
@@ -150,7 +150,7 @@
     "weights": "models/nca/chest-hinge-sobel.npz",
     "torch_checkpoint": "models/nca/chest-hinge-sobel.pt",
     "animation": "assets/nca/animations/chest-hinge-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "chest-l1-sobel",
@@ -167,7 +167,7 @@
     "weights": "models/nca/chest-l1-sobel.npz",
     "torch_checkpoint": "models/nca/chest-l1-sobel.pt",
     "animation": "assets/nca/animations/chest-l1-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "chest-l2-gaussian",
@@ -184,7 +184,7 @@
     "weights": "models/nca/chest-l2-gaussian.npz",
     "torch_checkpoint": "models/nca/chest-l2-gaussian.pt",
     "animation": "assets/nca/animations/chest-l2-gaussian.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "chest-l2-laplacian",
@@ -201,7 +201,7 @@
     "weights": "models/nca/chest-l2-laplacian.npz",
     "torch_checkpoint": "models/nca/chest-l2-laplacian.pt",
     "animation": "assets/nca/animations/chest-l2-laplacian.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "chest-l2-mean",
@@ -218,7 +218,7 @@
     "weights": "models/nca/chest-l2-mean.npz",
     "torch_checkpoint": "models/nca/chest-l2-mean.pt",
     "animation": "assets/nca/animations/chest-l2-mean.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "chest-l2-scharr",
@@ -235,7 +235,7 @@
     "weights": "models/nca/chest-l2-scharr.npz",
     "torch_checkpoint": "models/nca/chest-l2-scharr.pt",
     "animation": "assets/nca/animations/chest-l2-scharr.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "chest-l2-sobel",
@@ -252,7 +252,7 @@
     "weights": "models/nca/chest-l2-sobel.npz",
     "torch_checkpoint": "models/nca/chest-l2-sobel.pt",
     "animation": "assets/nca/animations/chest-l2-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "chest-l2-sobel-damage",
@@ -269,7 +269,7 @@
     "weights": "models/nca/chest-l2-sobel-damage.npz",
     "torch_checkpoint": "models/nca/chest-l2-sobel-damage.pt",
     "animation": "assets/nca/animations/chest-l2-sobel-damage.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "trained with the code of github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "chest-manhattan-sobel",
@@ -286,7 +286,7 @@
     "weights": "models/nca/chest-manhattan-sobel.npz",
     "torch_checkpoint": "models/nca/chest-manhattan-sobel.pt",
     "animation": "assets/nca/animations/chest-manhattan-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "retina-hinge-sobel",
@@ -303,7 +303,7 @@
     "weights": "models/nca/retina-hinge-sobel.npz",
     "torch_checkpoint": "models/nca/retina-hinge-sobel.pt",
     "animation": "assets/nca/animations/retina-hinge-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "retina-l1-sobel",
@@ -320,7 +320,7 @@
     "weights": "models/nca/retina-l1-sobel.npz",
     "torch_checkpoint": "models/nca/retina-l1-sobel.pt",
     "animation": "assets/nca/animations/retina-l1-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "retina-l2-gaussian",
@@ -337,7 +337,7 @@
     "weights": "models/nca/retina-l2-gaussian.npz",
     "torch_checkpoint": "models/nca/retina-l2-gaussian.pt",
     "animation": "assets/nca/animations/retina-l2-gaussian.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "retina-l2-laplacian",
@@ -354,7 +354,7 @@
     "weights": "models/nca/retina-l2-laplacian.npz",
     "torch_checkpoint": "models/nca/retina-l2-laplacian.pt",
     "animation": "assets/nca/animations/retina-l2-laplacian.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "retina-l2-mean",
@@ -371,7 +371,7 @@
     "weights": "models/nca/retina-l2-mean.npz",
     "torch_checkpoint": "models/nca/retina-l2-mean.pt",
     "animation": "assets/nca/animations/retina-l2-mean.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "retina-l2-scharr",
@@ -388,7 +388,7 @@
     "weights": "models/nca/retina-l2-scharr.npz",
     "torch_checkpoint": "models/nca/retina-l2-scharr.pt",
     "animation": "assets/nca/animations/retina-l2-scharr.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "retina-l2-sobel",
@@ -405,7 +405,7 @@
     "weights": "models/nca/retina-l2-sobel.npz",
     "torch_checkpoint": "models/nca/retina-l2-sobel.pt",
     "animation": "assets/nca/animations/retina-l2-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   },
   {
     "id": "retina-manhattan-sobel",
@@ -422,6 +422,6 @@
     "weights": "models/nca/retina-manhattan-sobel.npz",
     "torch_checkpoint": "models/nca/retina-manhattan-sobel.pt",
     "animation": "assets/nca/animations/retina-manhattan-sobel.gif",
-    "provenance": "trained 2023 with neural-cellular-automata/src/train.py (1000 iterations, lr 2e-3, batch 8, pool 1024)"
+    "provenance": "copied from github.com/erikhelmut/neural-cellular-automata (2023, 1000 iterations, lr 2e-3, batch 8, pool 1024)"
   }
 ]

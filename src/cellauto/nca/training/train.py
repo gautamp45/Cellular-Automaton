@@ -2,6 +2,7 @@
 
 The loop is the 2023 one; see ``docs/plan/P08-nca-training.md`` for the list of deliberate
 differences. Run from the repository root: all config paths are relative to the CWD.
+Adapted from https://github.com/erikhelmut/neural-cellular-automata (2023, no licence).
 """
 
 from __future__ import annotations

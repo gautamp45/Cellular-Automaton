@@ -21,7 +21,8 @@ Not every combination exists. Filters were compared with the L2 loss, and losses
 
 ## Training
 
-- **Data:** one 28 × 28 image per model, taken from [MedMNIST](https://medmnist.com/) and stored as RGBA. Every pixel is opaque, so "growing" here means filling a square, not forming a shape.
+- **Origin:** 24 of the 25 checkpoints are exact copies from [erikhelmut/neural-cellular-automata](https://github.com/erikhelmut/neural-cellular-automata), as are the three target images. `chest-l2-sobel-damage` was trained separately with that repository's code. It has no licence, so its author keeps all rights.
+- **Data:** one 28 × 28 image per model, originally from [MedMNIST](https://medmnist.com/) and stored as RGBA. Every pixel is opaque, so "growing" here means filling a square, not forming a shape.
 - **Procedure:** trained in 2023 for 1000 iterations with learning rate 0.002, batch size 8 and a pool of 1024 states. The runs were not seeded, so retraining repeats the recipe, not the exact weights.
 - **Files:** `<id>.pt` is the original PyTorch checkpoint and `<id>.npz` the same weights for the numpy version.
 

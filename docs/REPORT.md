@@ -82,7 +82,7 @@ This section is an implementation, not a study. No new claim about Lenia is made
 
 Each cell holds 16 numbers: colour, opacity and 12 hidden values. At each step a cell looks at its 3 × 3 neighbourhood through three fixed filters (itself, a horizontal one and a vertical one), feeds the 48 results through a small network and adds the output to its state. Half of the cells, chosen at random, update at each step. The design follows Mordvintsev and others (2020).
 
-The 25 models were trained in 2023 on three 28 × 28 images. They vary the filter, the loss, and in one case damage during training. The [model card](model_cards/nca.md) lists all of them with their results.
+The 25 models were trained in 2023 on three 28 × 28 images. 24 of them are Erik Helmut's, copied from [erikhelmut/neural-cellular-automata](https://github.com/erikhelmut/neural-cellular-automata), and the other was trained with that code. This report's contribution is the evaluation, not the training. They vary the filter, the loss, and in one case damage during training. The [model card](model_cards/nca.md) lists all of them with their results.
 
 ### 5.2 Protocol
 
@@ -239,6 +239,7 @@ The first four times are from a four-core Linux machine, the last from an eight-
 - Amoroso, S. and Patt, Y. (1972). Decision procedures for surjectivity and injectivity of parallel maps for tessellation structures. *Journal of Computer and System Sciences* 6.
 - Chan, B. W.-C. (2019). Lenia: Biology of Artificial Life. *Complex Systems* 28(3).
 - Hedlund, G. A. (1969). Endomorphisms and automorphisms of the shift dynamical system. *Mathematical Systems Theory* 3.
+- Helmut, E. (2023). neural-cellular-automata. https://github.com/erikhelmut/neural-cellular-automata.
 - Langton, C. G. (1990). Computation at the edge of chaos. *Physica D* 42.
 - Mitchell, M., Hraber, P. T. and Crutchfield, J. P. (1993). Revisiting the edge of chaos. *Complex Systems* 7.
 - Mordvintsev, A., Randazzo, E., Niklasson, E. and Levin, M. (2020). Growing Neural Cellular Automata. *Distill*.
