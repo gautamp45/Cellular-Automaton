@@ -479,6 +479,70 @@ class InferenceStudy(_Model):
     by_cluster: list[InferenceCluster]
 
 
+# --- learnability (P13) ------------------------------------------------------------------------
+
+
+class LearnabilityProtocol(_Model):
+    widths: list[int]
+    seeds: int
+    steps: int
+    batch: int
+    grid: int
+    density_low: float
+    density_high: float
+    lr: float
+    heldout_boards: int
+    heldout_seed: int
+    alpha: float  # readout scale of the compiled network
+    noise_sigmas: list[float]
+    planted_width: int
+    curve_points: int
+    optimizer: str
+    loss: str
+    init: str
+    architecture: str
+    success_rule: str
+
+
+class LossCurve(_Model):
+    """Training loss over seeds, at ``LearnabilityResults.curve_steps``."""
+
+    median: list[float]
+    q25: list[float]
+    q75: list[float]
+
+
+class LearnabilityCell(_Model):
+    """All seeds of one initialisation at one width."""
+
+    init: Literal["random", "compiled_noise", "planted"]
+    width: int
+    sigma: float | None  # noise added to the compiled weights; compiled_noise only
+    parameters: int
+    n_seeds: int
+    n_success: int
+    success_rate: float
+    ci_low: float  # Wilson 95%
+    ci_high: float
+    n_exact: int  # right on all 512 neighbourhoods, so exact on every grid
+    n_reached: int  # held-out accuracy was 100% at some step, even if lost later
+    n_all_dead: int  # ended up predicting that every cell is dead
+    median_steps_to_success: float | None  # over successful runs
+    median_start_accuracy: float  # held-out cell accuracy before training
+    median_final_accuracy: float
+    loss_curve: LossCurve
+
+
+class LearnabilityResults(_Model):
+    format_version: Literal[1]
+    protocol: LearnabilityProtocol
+    curve_steps: list[int]
+    heldout_neighbourhoods_seen: int  # of 512
+    by_width: list[LearnabilityCell]
+    compiled_init: list[LearnabilityCell]
+    planted_init: list[LearnabilityCell]
+
+
 # --- NCA evaluation (P12) ----------------------------------------------------------------------
 
 

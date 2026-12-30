@@ -34,6 +34,7 @@ size (`DatasetRef`); use it for discovery and cache-busting.
 | `relu_examples` | `inference/relu_examples.json` | `relu_examples` | every catalog rule compiled to an exact ReLU network, plus the histogram of hidden units over all 2^18 rules |
 | `nca_evaluation` | `nca/evaluation.json` | `nca_evaluation` | multi-seed evaluation of all 25 models (bootstrap 95% CIs, regeneration, fire-rate robustness, 100-point MSE curves) and paired comparisons with permutation and Holm-adjusted p-values (`produced_by`: `cellauto analyze nca-eval`); also fills `NcaModel.metrics` in `nca/models.json` |
 | `inference_study` | `inference/study.json` | `inference_study` | gradient descent vs exhaustive search: success rate (Wilson 95% CIs), bit error rate and wall-clock versus rollout length `k` and output noise `eps` (`produced_by`: `cellauto analyze inference-study`) |
+| `learnability` | `learnability/results.json` | `learnability` | how often gradient descent finds a network that plays Life: success rate (Wilson 95% CIs), steps to success and loss curves per hidden width, plus controls initialised at or near the exact compiled network (`produced_by`: `cellauto experiment learnability`) |
 | `lifelike_patterns` | `lifelike/patterns.json` | `lifelike_patterns` | named patterns: RLE, size, live cells |
 | `lenia_presets` | `lenia/presets.json` | `lenia_presets` | Lenia presets (Orbium family, Life as a Lenia) |
 | `nca_models` | `nca/models.json` | `nca_models` | the 25 trained NCA checkpoints and their configuration |
@@ -105,12 +106,13 @@ cellauto export-web --check    # exit 1 and list files if the committed output i
 
 ## Datasets produced by analyses
 
-Some datasets are computed by `cellauto analyze …` into `results/*.json` (committed; the file holds
+Some datasets are computed by `cellauto analyze …` or `cellauto experiment …` into `results/*.json` (committed; the file holds
 the dataset plus a `meta` block with runtime, versions and machine, which is **not** exported because
 it is not deterministic). `cellauto export-web` copies the dataset part into `web/public/data/` and
 skips it if the results file does not exist, so a missing analysis only removes its page, never breaks
 the export. Currently: `eca_atlas` (`results/eca_atlas.json`), `inference_study`
-(`results/inference_study.json`), `nca_evaluation` (`results/nca_eval.json`) and the life-like atlas
+(`results/inference_study.json`), `nca_evaluation` (`results/nca_eval.json`), `learnability`
+(`results/learnability.json`) and the life-like atlas
 (`results/lifelike_atlas/{atlas.header.json,atlas.bin,summary.json}`, whose `mean_field` block also
 fills `LifeLikeRule.mean_field`). The atlas columns are `density`, `density_std`, `activity`, `damage`,
 `compression`, `lambda`, `mf_rho`, `pca_x`, `pca_y` (quantised uint16, see each column's `scale`/`zero`)
