@@ -19,9 +19,9 @@ Legend: ⬜ not started · 🟨 in progress / partial · ✅ done · ⏭️ skip
 | P10 | Life-like theory + full rule-space atlas | Should | ✅ | `0d43fd8` | Full atlas run: 628 s with 3 workers (≈ 10.5 min); committed as the final cabin table (2.6 MB) |
 | P11 | Rule inference + ReLU compiler | Should | ✅ | `2a4f2e6`, `dc2ca96` | Study ran in 377 s on 4 workers; `results/inference_study.json` committed |
 | P12 | NCA rigorous evaluation | Should | ✅ | `dc3bf6a` | Full protocol: 255 s on 4 workers (BLAS pinned to 1 thread); `results/nca_eval.json` committed |
-| P13 | Learnability experiment | Could | 🟨 | | Code, contract, CLI and tests done; the full run (`cellauto experiment learnability`) and its results are still to come |
+| P13 | Learnability experiment | Could | ✅ | `e12e7b7`, `de5a027` | Full protocol: 464 s on 4 workers (8-core MacBook); `results/learnability.json` committed. The optional n = 2 experiment was not done |
 | P14 | NCA retraining | Could | ⬜ | | Needs a GPU (Colab/Kaggle) and an emoji download |
-| P15 | Docs, report, model cards | Must | 🟨 | | Everything except the learnability results is written. No `LICENSE` (D5 is open) |
+| P15 | Docs, report, model cards | Must | ✅ | `63627d6`, `de5a027` | No `LICENSE` (D5 is open). Update the numbers after P14 |
 
 ## Open decisions (from plan README §6), still to be confirmed by the owner
 
@@ -36,14 +36,12 @@ If the owner hasn't answered, proceed with the defaults and note it in the sessi
 
 ## Where to pick up (read this first in a fresh session)
 
-State: **P00–P12 done and merged to `main`; all checks green** (ruff, mypy, 208 fast tests, 6 slow tests, 45 torch tests, `export-web --check`). The website in `web/` is built and merged (PR #4); it runs locally and isn't published. The only dataset it still waits for is `learnability/results.json` (P13). From here the contract is **additive only**.
+State: **P00–P13 and P15 done; all checks green** (ruff, mypy, 261 fast tests, 7 slow tests, `export-web --check`; 53 of those tests need torch). The website in `web/` is built and merged (PR #4); it runs locally and isn't published. Every dataset it reads exists. From here the contract is **additive only**.
 
 Pick one (details and copy-paste prompts in `HANDOFF.md` §6):
 
 1. **Publish the website** (owner's call): `.github/workflows/pages.yml` runs only by hand and hasn't been run. The site is Vite + React + TypeScript in `web/`, reading `web/public/data/index.json`; `npm run dev` starts it, and `npm test` checks its engines against `fixtures/`. If it needs data that isn't exported, report it as a contract gap.
-2. **P15 docs/report** (Must): README hero images, `docs/REPORT.md`, `docs/ARCHITECTURE.md`, model cards, `ROADMAP.md`, `CITATION.cff`, `LICENSE` (after D5), fill `content/*.md`. **Use the measured numbers below, not the placeholders in the P15 file.** Re-run after P13/P14.
-3. **P13 learnability** (Could, needs torch, about an hour of CPU): `learnability/{models,experiment}.py`. Everything it needs exists: `inference/relu_compiler.compile_rule(LifeRule.parse("B3/S23"))` is the exact h = 4 solution (biases −2, −2.5, −3.5, −4; readout weights 2, −2, −2, 2; centre weight ½), `analysis/stats.{wilson_interval,bootstrap_ci}`, `engines/lifelike`. Wire it like `inference-study` (see the recipe in the 2026-10-14 wrap-up entry).
-4. **P14 retraining** (Could, needs a GPU): a Colab/Kaggle notebook around `cellauto nca train`. The training code and its `use_pool`, `grad_norm`, `lr_schedule` flags are ready; targets with real transparency still have to be downloaded (ask the owner if the network blocks it). Training variance is the biggest open scientific caveat of the NCA results.
+2. **P14 retraining** (Could, needs a GPU): a Colab/Kaggle notebook around `cellauto nca train`. The training code and its `use_pool`, `grad_norm`, `lr_schedule` flags are ready; targets with real transparency still have to be downloaded (ask the owner if the network blocks it). Training variance is the biggest open scientific caveat of the NCA results.
 
 ## Measured numbers (source of truth for README / REPORT; they differ from the P15 placeholders)
 
@@ -58,6 +56,7 @@ Pick one (details and copy-paste prompts in `HANDOFF.md` §6):
 | ReLU compiler | Life = 4 hidden units; over all 2¹⁸ rules 0–17 units, mean exactly 12.5 | `inference/relu_examples.json` |
 | Mean field vs reality | Life: mean-field ρ* = 0.370, simulated 0.062 (127² torus, 3 seeds) | `results/lifelike_atlas/summary.json` |
 | Rule-space atlas | 131,072 rules; 4 clusters (72.8% noise-like, 13.2% die out, 13.9% freeze dense, 0.2% flashing); **no sharp edge-of-chaos transition** (activity and damage are an inverted U in λ, Spearman 0.08; λ vs final density 0.85) | `results/lifelike_atlas/summary.json`, `content/lifelike.md` |
+| Learning Life by gradient descent (30 random starts per width) | 4 hidden units **21/30** (Wilson 95% [52, 83]%), 5: 26/30, 6 and 8: 29/30, 12 to 64: 30/30; every success is right on all 512 neighbourhoods. From the exact solution plus noise: σ ≤ 0.3 30/30, σ = 1.0 14/30 | `results/learnability.json`, `content/learnability.md` |
 | ECA | 88 symmetry classes, 30 surjective rules, 6 reversible rules; unsupervised clusters put Wolfram classes III and IV together | `results/eca_atlas.json` |
 
 ## Reproduce everything (commands and measured runtimes on 4 CPUs)
@@ -67,6 +66,8 @@ cellauto analyze eca-atlas                                            #   2 s
 cellauto analyze lifelike-atlas --workers 3                           # 628 s (resumable chunks in results/lifelike_atlas/chunks, git-ignored)
 OPENBLAS_NUM_THREADS=1 cellauto analyze nca-eval --workers 4          # 255 s
 PYTHONPATH=/tmp/torchenv cellauto analyze inference-study --workers 4 # 377 s (needs torch)
+cellauto experiment learnability --workers 4                          # 464 s on an 8-core MacBook (needs torch; resumable)
+python scripts/make_figures.py                                        # docs/media/*.png ([docs] extra)
 cellauto export-web                                                   # then commit web/public/data/
 ```
 Add `--quick` for CI-sized runs (written to the git-ignored `results/quick/`).
@@ -74,6 +75,10 @@ Add `--quick` for CI-sized runs (written to the git-ignored `results/quick/`).
 ## Session log (newest first)
 
 Add one entry per session: date, branch, phases touched, what's left mid-phase, surprises.
+
+- **2026-12-30, P13 and P15 done (branches `learnability-report`, PR #5, and `learnability-results`).** `learnability/{models,experiment}.py`, `configs/experiments/learnability.yaml`, `cellauto experiment learnability [--quick] [--workers N]`, dataset `learnability/results.json`, `docs/{REPORT,ARCHITECTURE,ROADMAP}.md`, `docs/model_cards/nca.md`, `scripts/make_figures.py`, fuller content pages.
+  **Result:** gradient descent finds a 4-unit network that plays Life exactly in 21 of 30 runs, and never fails from 12 units on. 14 of the 15 failed random starts end at 82–86% of cells right, about what "always dead" scores (83%). From the compiled solution, training repairs noise up to σ = 0.3 every time and σ = 1.0 in 14 of 30 runs. The planted control (h = 32) is uninformative: all 30 networks were right before the first step.
+  **Decisions:** (1) each training step evaluates the 512 possible 3×3 neighbourhoods weighted by their counts in the batch, which gives the same loss and gradients as the convolution (tested) at about 1/128 of the cost; (2) four units is what the compiler needs for an exact 0/1 output, but the success rule only uses the sign, and two units are enough for that (tested), so h = 4 is not the minimum; (3) the optional n = 2 experiment was skipped, because the shortcut does not apply there; (4) the existing `docs/images/hero.gif` was kept instead of a new image row, and the lifelike, NCA and inference pages stay longer than P15's 400 words. **Surprise:** numpy 2.6 stubs broke mypy on CI's Python 3.12 job; fixed with annotations only, so check mypy against numpy 2.2.6 and the newest. **Next:** P14 (GPU), or publishing the website.
 
 - **2026-12-30, website merged (PR #4, branch `frontend`).** The static site is in `web/`: overview, 2D playground, 1D explorer, atlas, neural CA lab, rule inference, Lenia and the study pages. Parity tests check every browser engine against `web/public/data/fixtures`, and CI has a `web` job. Nothing in `src/` or the export format changed for it. The learnability page shows "Not measured yet" until P13's dataset exists. `pages.yml` runs only by hand and hasn't been run, so the site isn't published. README, CITATION, ROADMAP, HANDOFF and this file updated to match (branch `docs-after-frontend`).
 
