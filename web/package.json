@@ -9,7 +9,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "predev": "npm run types",
+    "pretest": "npm run types",
+    "pretypecheck": "npm run types",
+    "prebuild": "npm run types"
   },
   "dependencies": {
     "react": "^19.3.1",

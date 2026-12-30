@@ -147,7 +147,7 @@ function Dish({ data: [engines, presets] }: { data: Data }) {
               {slider("mu", 3)}
               {slider("sigma", 4)}
               <button onClick={() => setParams(preset)}>Restore the preset's numbers</button>
-              <p className="note">Creatures are fragile: small changes to μ or σ usually make them die or explode.</p>
+              <p className="note">Creatures are fragile: small changes to μ or σ can make them die out or spread.</p>
             </>
           )}
           <Slider label="Speed" value={fps} min={1} max={60} format={(v) => `${v} steps/s`} onChange={setFps} />

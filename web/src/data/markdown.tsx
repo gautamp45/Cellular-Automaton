@@ -1,10 +1,14 @@
-// Renders the small Markdown subset used in content/*.md: headings, paragraphs, tables, emphasis.
+// Renders the Markdown used in content/*.md: headings, paragraphs, lists, tables, emphasis and links.
 import type { ReactNode } from "react";
 import { loadDataset, useLoad } from "./load.ts";
 
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).map((part, i) => {
-    if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/).map((part, i) => {
+    if (part.startsWith("**") && part.length > 4) return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
+    if (part.startsWith("`") && part.length > 2) return <code key={i}>{part.slice(1, -1)}</code>;
+    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
+    // Only web and in-page links become anchors; repository-relative paths stay as text.
+    if (link) return /^(https?:\/\/|#)/.test(link[2]!) ? <a key={i} href={link[2]}>{link[1]}</a> : link[1];
     if (part.startsWith("*") && part.length > 2) return <em key={i}>{part.slice(1, -1)}</em>;
     return part;
   });
@@ -37,6 +41,17 @@ export function renderMarkdown(source: string): ReactNode[] {
             </table>
           </div>
         );
+      }
+      const marker = /^(?:[-*]|\d+\.)\s+/;
+      if (marker.test(lines[0]!)) {
+        // A line without a marker continues the item above it.
+        const items: string[] = [];
+        for (const line of lines) {
+          if (marker.test(line)) items.push(line.replace(marker, ""));
+          else items[items.length - 1] += ` ${line.trim()}`;
+        }
+        const List = /^\d/.test(lines[0]!) ? "ol" : "ul";
+        return <List key={i}>{items.map((item, j) => <li key={j}>{inline(item)}</li>)}</List>;
       }
       return <p key={i}>{inline(block.replace(/\n/g, " "))}</p>;
     });
