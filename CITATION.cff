@@ -6,6 +6,7 @@ version: 0.1.0
 authors:
   - family-names: Padhi
     given-names: Gautam
+  - name: "Cellular-Automaton contributors"
 repository-code: "https://github.com/gautamp45/Cellular-Automaton"
 keywords:
   - cellular automata

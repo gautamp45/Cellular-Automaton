@@ -6,9 +6,9 @@ This is for whoever (human or AI) continues this work in a new session with no m
 
 ## 1. Where things stand
 
-- **Goal:** turn this repo into the `cellauto` package plus a static data backend (`web/public/data/`) for a frontend showcasing 1D, 2D (Life + variants), Lenia and Neural CA, with math/ML analysis. The frontend comes later and must not need backend changes.
+- **Goal:** turn this repo into the `cellauto` package plus a static data backend (`web/public/data/`) for a frontend showcasing 1D, 2D (Life + variants), Lenia and Neural CA, with math/ML analysis. The front end is the static site in `web/`; it must not need backend changes.
 - **Plan:** `docs/plan/README.md` (overview, principles, phase table, frontend-completeness matrix, rules) plus one file per phase, `P00`–`P15`. The audit of the original code is in `AUDIT.md`.
-- **Progress:** `docs/plan/STATUS.md`. P00–P12 are done; P13 and P15 wait only for the full learnability run; P14 is open and needs a GPU. The frontend can start (§6).
+- **Progress:** `docs/plan/STATUS.md`. P00–P12 are done; P13 and P15 wait only for the full learnability run; P14 is open and needs a GPU. The website is built and merged (PR #4), runs locally and isn't published yet.
 - **Evidence:** `docs/plan/reference/` has the scripts that produced every "verified" number.
 
 ## 2. Branches (read before your first git command)
@@ -72,8 +72,8 @@ This is for whoever (human or AI) continues this work in a new session with no m
 
 ## 6. Kickoff prompts (copy-paste into a new session)
 
-**Frontend (the backend is frontend-complete except P13's dataset):**
-> Read CLAUDE.md, docs/plan/STATUS.md ("Where to pick up"), docs/plan/README.md §5 (frontend-completeness matrix), docs/DATA_CONTRACT.md and docs/ALGORITHMS.md. Plan and build the frontend in `web/` (Vite + React + TypeScript, static, client-side simulation, Vitest parity tests against web/public/data/fixtures; generate TS types from web/public/data/schema/*.json). Don't modify anything under src/ or the export format. If something the UI needs is missing from the data, stop and report it as a contract gap.
+**Website (built; for changes to it):**
+> Read CLAUDE.md, docs/plan/STATUS.md ("Where to pick up"), docs/plan/README.md §5 (frontend-completeness matrix), docs/DATA_CONTRACT.md and docs/ALGORITHMS.md. The site in `web/` is built (Vite + React + TypeScript, static, client-side simulation, Vitest parity tests against web/public/data/fixtures; TS types are generated from web/public/data/schema/*.json by `npm run types`). Make this change: <describe it>. Run `npm test` and `npm run build` in `web/`. Don't modify anything under src/ or the export format. If something the UI needs is missing from the data, stop and report it as a contract gap.
 
 **After P14 (new models or numbers):**
 > Read CLAUDE.md and docs/plan/STATUS.md. P14 has added models. Rerun `cellauto analyze nca-eval`, `python scripts/make_figures.py` and `cellauto export-web`, then update the numbers in README.md, docs/REPORT.md §5 and §8, docs/model_cards/nca.md and content/nca.md from `results/nca_eval.json`. Reconsider the "trained once" caveat only for models that now have several training seeds.

@@ -13,12 +13,12 @@ Legend: ⬜ not started · 🟨 in progress / partial · ✅ done · ⏭️ skip
 | P04 | Lenia | Should | ✅ | `68201f8` | `animals.json` downloaded once; the 3 presets are copied verbatim into `catalog/data/lenia_presets.json` |
 | P05 | NCA torch-free inference + manifest | Must | ✅ | `bc4f2de` | 25 models moved to `models/nca/`, `.npz` + `manifest.json` generated |
 | P06 | Renderer + CLI | Must | ✅ | `5381355` | Only commands whose phase is done are registered; later phases add theirs |
-| P07 | Contract, export, fixtures, ALGORITHMS.md | Must | ✅ | `79062cd`, `4ca92b4` | Frontend may start after this (zero-change after P12). `web/public/data/` committed (85 files, ~20 MB, mostly GIFs) |
+| P07 | Contract, export, fixtures, ALGORITHMS.md | Must | ✅ | `79062cd`, `4ca92b4` | `web/public/data/` committed (85 files, ~20 MB, mostly GIFs) |
 | P08 | NCA torch training port | Must | ✅ | `ec54ec9` | Torch tests **were run** in the sandbox (38 pass); see CLAUDE.md for the install recipe. `neural-cellular-automata/` removed |
 | P09 | ECA theory + behaviour atlas | Should | ✅ | `8865cf0` | `results/eca_atlas.json` committed; `cellauto analyze eca-atlas` takes ~2 s |
 | P10 | Life-like theory + full rule-space atlas | Should | ✅ | `0d43fd8` | Full atlas run: 628 s with 3 workers (≈ 10.5 min); committed as the final cabin table (2.6 MB) |
 | P11 | Rule inference + ReLU compiler | Should | ✅ | `2a4f2e6`, `dc2ca96` | Study ran in 377 s on 4 workers; `results/inference_study.json` committed |
-| P12 | NCA rigorous evaluation | Should | ✅ | `dc3bf6a` | Full protocol: 255 s on 4 workers (BLAS pinned to 1 thread); `results/nca_eval.json` committed. **The frontend can start now.** |
+| P12 | NCA rigorous evaluation | Should | ✅ | `dc3bf6a` | Full protocol: 255 s on 4 workers (BLAS pinned to 1 thread); `results/nca_eval.json` committed |
 | P13 | Learnability experiment | Could | 🟨 | | Code, contract, CLI and tests done; the full run (`cellauto experiment learnability`) and its results are still to come |
 | P14 | NCA retraining | Could | ⬜ | | Needs a GPU (Colab/Kaggle) and an emoji download |
 | P15 | Docs, report, model cards | Must | 🟨 | | Everything except the learnability results is written. No `LICENSE` (D5 is open) |
@@ -30,17 +30,17 @@ Legend: ⬜ not started · 🟨 in progress / partial · ✅ done · ⏭️ skip
 - [x] Merge the planning branch into `main`: done. `claude/zen-clarke-bey6eo` was merged earlier (PR #1) and the build-out branch `claude/keen-turing-np4r23` (P00–P12) was merged at the end of the 2026-10-14 session; start new sessions from `main`.
 - [ ] **D5: licence.** `pyproject.toml` says MIT, but there is no `LICENSE` file and the collaborator (Manan Shah) has not confirmed. P15 creates the file; confirm first.
 - [ ] **Attribution:** was any of the deleted `neural-cellular-automata/src` adapted from another public repo? (It is still in git history: `git show 4ca92b4:neural-cellular-automata/src/model.py`.) If yes, record the URL here and credit it in the README: ______
-- [ ] **Owner's call on GIF weight:** `web/public/data/` is ~22 MB, 17 MB of it a duplicate of the NCA GIFs in `assets/nca/animations/`. Fine for now (plan D6); revisit before the frontend is deployed.
+- [ ] **Owner's call on GIF weight:** `web/public/data/` is ~22 MB, 17 MB of it a duplicate of the NCA GIFs in `assets/nca/animations/`. Fine for now (plan D6); revisit before the website is published.
 
 If the owner hasn't answered, proceed with the defaults and note it in the session log.
 
 ## Where to pick up (read this first in a fresh session)
 
-State: **P00–P12 done and merged to `main`; all checks green** (ruff, mypy, 208 fast tests, 6 slow tests, 45 torch tests, `export-web --check`). The backend is frontend-complete except `learnability/results.json` (P13). From here the contract is **additive only**.
+State: **P00–P12 done and merged to `main`; all checks green** (ruff, mypy, 208 fast tests, 6 slow tests, 45 torch tests, `export-web --check`). The website in `web/` is built and merged (PR #4); it runs locally and isn't published. The only dataset it still waits for is `learnability/results.json` (P13). From here the contract is **additive only**.
 
 Pick one (details and copy-paste prompts in `HANDOFF.md` §6):
 
-1. **Frontend** (recommended next; it needs nothing more from the backend): Vite + React + TypeScript in `web/`, reading `web/public/data/index.json`. Specs: `docs/ALGORITHMS.md` + `fixtures/`; contract: `docs/DATA_CONTRACT.md`. If something the UI needs is missing, stop and report it as a contract gap.
+1. **Publish the website** (owner's call): `.github/workflows/pages.yml` runs only by hand and hasn't been run. The site is Vite + React + TypeScript in `web/`, reading `web/public/data/index.json`; `npm run dev` starts it, and `npm test` checks its engines against `fixtures/`. If it needs data that isn't exported, report it as a contract gap.
 2. **P15 docs/report** (Must): README hero images, `docs/REPORT.md`, `docs/ARCHITECTURE.md`, model cards, `ROADMAP.md`, `CITATION.cff`, `LICENSE` (after D5), fill `content/*.md`. **Use the measured numbers below, not the placeholders in the P15 file.** Re-run after P13/P14.
 3. **P13 learnability** (Could, needs torch, about an hour of CPU): `learnability/{models,experiment}.py`. Everything it needs exists: `inference/relu_compiler.compile_rule(LifeRule.parse("B3/S23"))` is the exact h = 4 solution (biases −2, −2.5, −3.5, −4; readout weights 2, −2, −2, 2; centre weight ½), `analysis/stats.{wilson_interval,bootstrap_ci}`, `engines/lifelike`. Wire it like `inference-study` (see the recipe in the 2026-10-14 wrap-up entry).
 4. **P14 retraining** (Could, needs a GPU): a Colab/Kaggle notebook around `cellauto nca train`. The training code and its `use_pool`, `grad_norm`, `lr_schedule` flags are ready; targets with real transparency still have to be downloaded (ask the owner if the network blocks it). Training variance is the biggest open scientific caveat of the NCA results.
@@ -74,6 +74,8 @@ Add `--quick` for CI-sized runs (written to the git-ignored `results/quick/`).
 ## Session log (newest first)
 
 Add one entry per session: date, branch, phases touched, what's left mid-phase, surprises.
+
+- **2026-12-30, website merged (PR #4, branch `frontend`).** The static site is in `web/`: overview, 2D playground, 1D explorer, atlas, neural CA lab, rule inference, Lenia and the study pages. Parity tests check every browser engine against `web/public/data/fixtures`, and CI has a `web` job. Nothing in `src/` or the export format changed for it. The learnability page shows "Not measured yet" until P13's dataset exists. `pages.yml` runs only by hand and hasn't been run, so the site isn't published. README, CITATION, ROADMAP, HANDOFF and this file updated to match (branch `docs-after-frontend`).
 
 - **CI fix before merging (same session).** The first GitHub CI run on the PR failed `mypy` on the Python 3.10 job: 5 shape-typing errors that only appear with CI's numpy 2.2.6 stubs (annotation-only; no runtime change). Fixed by not re-using variable names for arrays of different shapes (`analysis/embed.py`, `engines/lenia.py`, `analysis/lifelike.py`, `analysis/atlas.py`, `nca/numpy_model.py`). Re-verified with numpy 2.2.6 *and* 2.5.3: mypy clean, 208 fast + 6 slow tests pass, `export-web --check` unchanged. Lesson recorded in HANDOFF §5.
 
