@@ -8,7 +8,7 @@ This is for whoever (human or AI) continues this work in a new session with no m
 
 - **Goal:** turn this repo into the `cellauto` package plus a static data backend (`web/public/data/`) for a frontend showcasing 1D, 2D (Life + variants), Lenia and Neural CA, with math/ML analysis. The frontend comes later and must not need backend changes.
 - **Plan:** `docs/plan/README.md` (overview, principles, phase table, frontend-completeness matrix, rules) plus one file per phase, `P00`–`P15`. The audit of the original code is in `AUDIT.md`.
-- **Progress:** `docs/plan/STATUS.md`. P00–P12 are done and pushed; open phases are P13, P14 and P15. The frontend can start (§6).
+- **Progress:** `docs/plan/STATUS.md`. P00–P12 are done; P13 and P15 wait only for the full learnability run; P14 is open and needs a GPU. The frontend can start (§6).
 - **Evidence:** `docs/plan/reference/` has the scripts that produced every "verified" number.
 
 ## 2. Branches (read before your first git command)
@@ -33,6 +33,7 @@ This is for whoever (human or AI) continues this work in a new session with no m
 | The sandbox has **4 CPUs and 15 GB RAM**; there is a 30 GB disk allowance. | Long analyses use a `ProcessPoolExecutor` (`--workers N`). With several workers, pin BLAS: `OPENBLAS_NUM_THREADS=1`. Runtimes are listed in `STATUS.md` ("Reproduce everything"). |
 | `pip install --target` needs the full torch dependency set (~5 GB, ~25 min at ~2 MB/s). It is a one-off per container. | Start it in the background (`run_in_background`) at the beginning of a session that needs torch, and keep working meanwhile. |
 | Foreground `sleep` is blocked by the harness. | Wait with a background `until` loop or a Monitor, or do other work. |
+| A MacBook (Python 3.12, 8 cores, 8 GB) runs everything in a normal virtual environment. | `uv venv && uv pip install -e ".[dev,train,docs]"` takes about a minute; no isolated torch directory is needed. |
 | `git worktree` works. | Handy to validate a commit on a clean tree: `git worktree add /tmp/wt <ref>`, then `PYTHONPATH=/tmp/wt/src python3 -m pytest` from inside it (the editable install otherwise points at the main checkout). |
 
 ## 4. How to run a build session
@@ -71,14 +72,11 @@ This is for whoever (human or AI) continues this work in a new session with no m
 
 ## 6. Kickoff prompts (copy-paste into a new session)
 
-**Frontend (recommended next; the backend is frontend-complete except P13's dataset):**
+**Frontend (the backend is frontend-complete except P13's dataset):**
 > Read CLAUDE.md, docs/plan/STATUS.md ("Where to pick up"), docs/plan/README.md §5 (frontend-completeness matrix), docs/DATA_CONTRACT.md and docs/ALGORITHMS.md. Plan and build the frontend in `web/` (Vite + React + TypeScript, static, client-side simulation, Vitest parity tests against web/public/data/fixtures; generate TS types from web/public/data/schema/*.json). Don't modify anything under src/ or the export format. If something the UI needs is missing from the data, stop and report it as a contract gap.
 
-**Docs, report, model cards (P15):**
-> Read CLAUDE.md and docs/plan/STATUS.md, then execute docs/plan/P15-docs-report.md. Use the numbers in STATUS.md → "Measured numbers" rather than the placeholders in the phase file, keep the "inference stochasticity only" caveat for the NCA results, and ask me about the licence (D5) before adding a LICENSE file. Update STATUS.md, commit and push.
-
-**Learnability experiment (P13, needs torch):**
-> Read CLAUDE.md and docs/plan/STATUS.md, then execute docs/plan/P13-learnability.md only. Install torch as described in CLAUDE.md (start it in the background first), reuse inference/relu_compiler for the exact 4-unit Life network, and wire the dataset in the same way as inference-study. Update STATUS.md, commit and push.
+**After P14 (new models or numbers):**
+> Read CLAUDE.md and docs/plan/STATUS.md. P14 has added models. Rerun `cellauto analyze nca-eval`, `python scripts/make_figures.py` and `cellauto export-web`, then update the numbers in README.md, docs/REPORT.md §5 and §8, docs/model_cards/nca.md and content/nca.md from `results/nca_eval.json`. Reconsider the "trained once" caveat only for models that now have several training seeds.
 
 **NCA retraining (P14, needs a GPU):**
 > Read CLAUDE.md and docs/plan/STATUS.md, then prepare docs/plan/P14-nca-retraining.md for a Colab/Kaggle GPU run: the configs, the notebook wrapper and the target-download script. Do not start long CPU training in the sandbox. Tell me what I need to run and where to put the resulting checkpoints.

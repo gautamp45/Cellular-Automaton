@@ -1,12 +1,12 @@
 # CLAUDE.md
 
-Guidance for Claude Code sessions in this repo. Keep it short and current; update it when the repo's shape changes (P01, P07 and P15 should each revisit it).
+Guidance for Claude Code sessions in this repo. Keep it short and current; update it when the repo's shape changes.
 
 ## What this repo is
 
 `cellauto` is a Python package with reference implementations and analyses of cellular automata: elementary (1D), life-like (2D), Lenia (continuous) and Neural CA, plus rule-inference studies. It exports a **static, schema-validated data backend** (`web/public/data/`) for a client-side frontend. There is no server.
 
-**Current state:** built through phase **P12** of the written plan (all legacy scripts are gone; `experiments/ca_crypto/` is the archived remainder). Open phases: P13 (learnability, torch), P14 (NCA retraining, GPU), P15 (README/report/model cards/licence). Progress lives in `docs/plan/STATUS.md`. The frontend can start now (see HANDOFF §6); backend changes from here are additive only.
+**Current state:** phases P00–P12 of the written plan are done; P13 and P15 wait only for the full learnability run; P14 (NCA retraining) is open and needs a GPU. Progress lives in `docs/plan/STATUS.md`. The contract is additive only.
 
 ## Start every session with
 
@@ -20,7 +20,7 @@ Guidance for Claude Code sessions in this repo. Keep it short and current; updat
 - Follow the phase file. If it contradicts the repo, stop and ask; don't improvise.
 - **Never edit a "verified" value to make a test pass.** Find the bug. Evidence is in `docs/plan/reference/` (run its scripts from the repo root).
 - Never change NCA maths beyond the fixes listed in P05/P08. All 25 checkpoints must keep loading and reproducing.
-- No dependencies beyond P01's list (core: numpy, pillow, pydantic; `[train]`: torch, pyyaml, tqdm; `[dev]`: pytest, hypothesis, ruff, mypy; P15 may add `[docs]`: matplotlib).
+- No dependencies beyond P01's list (core: numpy, pillow, pydantic; `[train]`: torch, pyyaml, tqdm; `[dev]`: pytest, hypothesis, ruff, mypy; `[docs]`: matplotlib, only for `scripts/make_figures.py`).
 - Exports to `web/public/data/` must be deterministic: sorted keys, no timestamps. After P07, contract changes are **additive only** (see `docs/DATA_CONTRACT.md`).
 - Use `git mv` for moves. One phase per commit (or two, as the phase file says), using its commit message.
 - Update `docs/plan/STATUS.md` (and any doc whose subject changed) in the same commit that completes or pauses a phase.
@@ -36,10 +36,15 @@ pytest -q -m slow                       # long tests (atlas, NCA convergence); C
 cellauto export-web --check             # from P07: fails if committed web data is stale
 cellauto analyze {eca-atlas|lifelike-atlas|inference-study|nca-eval} [--quick] [--workers N]
                                         # long analyses -> results/*.json (committed); then cellauto export-web
+cellauto experiment learnability [--quick] [--workers N]
+                                        # needs torch; finished runs are cached in results/learnability_runs/, so it resumes
+python scripts/make_figures.py          # docs/media/*.png for docs/REPORT.md, from results/ ([docs] extra)
 ```
 Runtimes, the new-dataset recipe and the numbers to quote are in `docs/plan/STATUS.md`.
 CI runs numpy 2.2.x on Python 3.10/3.12 (the sandbox has newer numpy): also check `PYTHONPATH=/tmp/np22 python3 -m mypy src` after `pip install --target /tmp/np22 numpy==2.2.6` (HANDOFF §5).
 If `pytest` can't import `cellauto`, you're hitting the uv-tool shim in `/root/.local/bin`. Use `python3 -m pytest` (HANDOFF §3).
+
+On a laptop, a plain virtual environment works: `uv venv && uv pip install -e ".[dev,train,docs]"`. Newer numpy stubs (seen with 2.6.0) make mypy report 4 errors in old code; check types against 2.2.6 as above.
 
 ## Environment quick facts (cloud sandbox)
 
@@ -50,4 +55,4 @@ If `pytest` can't import `cellauto`, you're hitting the uv-tool shim in `/root/.
 
 ## Layout (see docs/plan/README.md §4)
 
-`src/cellauto/{engines,catalog,nca,analysis,inference,contract,export}` (+ `learnability/` in P13) · `models/nca/` · `assets/nca/` · `content/` · `results/` · `web/public/data/` (generated, committed) · `experiments/` (archived legacy, not linted) · `docs/{plan,ALGORITHMS.md,DATA_CONTRACT.md,REPORT.md}`
+`src/cellauto/{engines,catalog,nca,analysis,inference,learnability,contract,export}` · `models/nca/` · `assets/nca/` · `content/` · `results/` · `web/public/data/` (generated, committed) · `experiments/` (archived legacy, not linted) · `docs/{REPORT,ARCHITECTURE,ALGORITHMS,DATA_CONTRACT,ROADMAP}.md`, `docs/{model_cards,media,plan}/`

@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "cellauto: elementary, life-like, continuous and neural cellular automata"
+type: software
+version: 0.1.0
+authors:
+  - family-names: Padhi
+    given-names: Gautam
+repository-code: "https://github.com/gautamp45/Cellular-Automaton"
+keywords:
+  - cellular automata
+  - neural cellular automata
+  - Game of Life
+  - Lenia
+  - rule inference

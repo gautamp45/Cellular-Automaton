@@ -21,7 +21,7 @@ Legend: ⬜ not started · 🟨 in progress / partial · ✅ done · ⏭️ skip
 | P12 | NCA rigorous evaluation | Should | ✅ | `dc3bf6a` | Full protocol: 255 s on 4 workers (BLAS pinned to 1 thread); `results/nca_eval.json` committed. **The frontend can start now.** |
 | P13 | Learnability experiment | Could | 🟨 | | Code, contract, CLI and tests done; the full run (`cellauto experiment learnability`) and its results are still to come |
 | P14 | NCA retraining | Could | ⬜ | | Needs a GPU (Colab/Kaggle) and an emoji download |
-| P15 | Docs, report, model cards | Must | ⬜ | | Run last; rerun after optional phases |
+| P15 | Docs, report, model cards | Must | 🟨 | | Everything except the learnability results is written. No `LICENSE` (D5 is open) |
 
 ## Open decisions (from plan README §6), still to be confirmed by the owner
 

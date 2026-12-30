@@ -13,6 +13,7 @@ dependencies = ["numpy>=1.24", "pillow>=10.0", "pydantic>=2.6"]
 
 [project.optional-dependencies]
 train = ["torch>=2.1", "pyyaml>=6.0", "tqdm>=4.60"]
+docs = ["matplotlib>=3.8"]  # only for scripts/make_figures.py
 dev = ["pytest>=8.0", "hypothesis>=6.100", "ruff>=0.6", "mypy>=1.10"]
 
 [project.scripts]

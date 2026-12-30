@@ -64,9 +64,15 @@ const f32 = (t) => new Float32Array(Uint8Array.from(atob(t.b64), (c) => c.charCo
 
 Bit-string grids are lists of strings (one per row). The case schemas are documented in
 [ALGORITHMS.md](ALGORITHMS.md) next to each algorithm. `cellauto export-web --check` compares all
-files byte-for-byte **except** the two float-heavy fixtures (`fixtures/lenia.json`,
-`fixtures/nca.json`), whose tensors are compared within a tenth of their `tolerance`; BLAS and FFT
-builds legitimately differ in the last bits.
+files byte-for-byte **except** four float-heavy fixtures (`lenia`, `nca`, `lifelike_math` and
+`inference`), whose floats are compared within a tenth of their `tolerance`; BLAS and FFT builds
+legitimately differ in the last bits.
+
+## Content pages
+
+`content/*.md` is GitHub-flavoured Markdown: headings, lists, links, bold and tables. It contains no
+LaTeX, so a plain Markdown renderer is enough. If maths is added later, KaTeX is the recommended
+renderer.
 
 ## Binary tables ("cabin")
 
