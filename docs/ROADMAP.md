@@ -4,7 +4,7 @@ Nothing here is promised. Items are grouped by how much they would add.
 
 ## Next
 
-- **Front end.** A static site in `web/`, one page per row of the [feature matrix](plan/README.md#5-frontend-completeness-matrix-definition-of-done-for-the-backend): a 1D explorer, a 2D playground, Lenia, a neural CA lab, rule recovery and the learnability study.
+- **Publish the website.** The static site in `web/` is built and runs locally: a 1D explorer, a 2D playground, the rule atlas, Lenia, a neural CA lab, rule recovery and the study pages. The GitHub Pages workflow (`.github/workflows/pages.yml`) only runs by hand and hasn't been run. The learnability page fills in once that study's results are exported.
 - **Retrain the neural CAs with several seeds** ([plan P14](plan/P14-nca-retraining.md), needs a GPU). Every configuration was trained once, so differences between filters or losses may partly be training luck. This is the largest gap in the results. The same phase adds targets with real transparency; the current ones fill a square.
 
 ## Research questions

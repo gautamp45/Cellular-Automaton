@@ -41,6 +41,14 @@ cellauto nca run --model chest-l2-sobel-damage --damage-at 100 --out chest.gif
 
 `cellauto list models` shows the trained models; `list` also accepts `elementary`, `lifelike`, `patterns` and `lenia`.
 
+To open the website on your own machine (needs Node.js 22):
+
+```bash
+cd web
+npm ci
+npm run dev      # then open http://localhost:5173
+```
+
 ## Development
 
 ```bash
@@ -76,6 +84,7 @@ src/cellauto/   engines/ catalog/ nca/ analysis/ inference/ learnability/ contra
 models/nca/     25 trained checkpoints (.pt, torch-free .npz) and manifest.json
 assets/nca/     target images and growth animations
 results/        committed outputs of the analyses (atlases, inference study, NCA evaluation)
+web/            the website's code (Vite, React, TypeScript); every simulation runs in the browser
 web/public/data GENERATED static data backend for the frontend (committed; `export-web --check` in CI)
 content/        explainer pages exported to the frontend
 docs/           report, architecture, algorithms, data contract, model card, roadmap, plan/
@@ -93,7 +102,7 @@ experiments/    archived legacy code (a CA stream-cipher experiment), not mainta
 
 ## Status
 
-The Python package, its web data and the report are written; the results of the learnability study are still to be added. Also open: a browser front end, and retraining the neural CAs with several seeds on a GPU. See the [progress log](docs/plan/STATUS.md).
+The Python package, its web data, the report and the website are written. The website is in [`web/`](web) and runs locally; it isn't published yet. Still open: the results of the learnability study, and retraining the neural CAs with several seeds on a GPU. See the [progress log](docs/plan/STATUS.md).
 
 ## Background and credits
 
