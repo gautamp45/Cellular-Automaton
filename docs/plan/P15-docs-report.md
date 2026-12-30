@@ -16,7 +16,7 @@
 5. Quickstart: `pip install -e .`, 4 CLI one-liners, `pip install -e ".[train]"`.
 6. Architecture diagram (mermaid): engines → analysis → contract → export → `web/public/data` → frontend.
 7. Links: REPORT, ARCHITECTURE, ALGORITHMS, DATA_CONTRACT, model cards, ROADMAP.
-8. Credits and citations (from the plan README §9), including MedMNIST (CC BY 4.0), Lenia's catalogue (MIT), Noto Emoji (Apache-2.0) if used, and collaborator Manan Shah. **If any of the original `neural-cellular-automata/src` was adapted from another public repo, credit it explicitly.**
+8. Credits and citations (from the plan README §9), including MedMNIST (CC BY 4.0), Lenia's catalogue (MIT), and Noto Emoji (Apache-2.0) if used. **If any of the original `neural-cellular-automata/src` was adapted from another public repo, credit it explicitly.**
 
 ## 2. `docs/REPORT.md` (a technical report, paper-style, 6–10 pages of markdown)
 Abstract · 1 Introduction (the narrative) · 2 Elementary CA: symmetry, surjectivity, preimages, GF(2), behaviour clustering · 3 Life-like: duality, mean-field vs simulation, rule-space atlas, edge of chaos · 4 Lenia · 5 Neural CA: architecture, ablation with CIs, regeneration, limitations · 6 Inverse problems: Bayes, exhaustive, ReLU compiler, differentiable · 7 Learnability · 8 Limitations and threats to validity (single training seed, small grids, feature choices, B0 exclusion) · 9 Reproducibility (exact commands, seeds, runtimes, git SHA) · References.

@@ -16,9 +16,10 @@ Because the simulations exist twice, once in Python and once in the browser, the
 
 ## Credits
 
-The project began in 2023 as university research at NMIMS, with contributions from Manan Shah. In October 2026 it was rebuilt as a tested package using Claude Code.
+The project began in 2023 as university research at NMIMS. In October 2026 it was rebuilt as a tested package using Claude Code.
 
 - **Lenia** is by Bert Wang-Chak Chan. The creatures here come from his Chakazul/Lenia repository (MIT licence).
 - **Neural cellular automata** follow *Growing Neural Cellular Automata* by Mordvintsev, Randazzo, Niklasson and Levin (Distill, 2020).
+- **The neural CA models** are mostly not ours. 24 of the 25, the original training code and the target images come from Erik Helmut's [erikhelmut/neural-cellular-automata](https://github.com/erikhelmut/neural-cellular-automata). We wrote the evaluation and the version that runs in your browser.
 - **Target images** come from MedMNIST.
 - **The learnability study** was inspired by Springer and Kenyon, *It's Hard for Neural Networks To Learn the Game of Life* (2020).

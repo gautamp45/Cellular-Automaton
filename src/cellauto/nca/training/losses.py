@@ -2,6 +2,7 @@
 
 Only the first four channels (RGBA) of the state are compared. The formulas are identical to the
 original 2023 implementation; only the lookup is new (case-insensitive, strict).
+Adapted from https://github.com/erikhelmut/neural-cellular-automata (2023, no licence).
 """
 
 from __future__ import annotations

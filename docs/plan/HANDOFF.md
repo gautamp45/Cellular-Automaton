@@ -8,7 +8,7 @@ This is for whoever (human or AI) continues this work in a new session with no m
 
 - **Goal:** turn this repo into the `cellauto` package plus a static data backend (`web/public/data/`) for a frontend showcasing 1D, 2D (Life + variants), Lenia and Neural CA, with math/ML analysis. The front end is the static site in `web/`; it must not need backend changes.
 - **Plan:** `docs/plan/README.md` (overview, principles, phase table, frontend-completeness matrix, rules) plus one file per phase, `P00`–`P15`. The audit of the original code is in `AUDIT.md`.
-- **Progress:** `docs/plan/STATUS.md`. P00–P13 and P15 are done; P14 is open and needs a GPU. The website is built and merged (PR #4), runs locally and isn't published yet.
+- **Progress:** `docs/plan/STATUS.md`. P00–P13 and P15 are done; P14 is open and needs a GPU. The website is built and merged (PR #4), and is published at https://gautamp45.github.io/Cellular-Automaton/.
 - **Evidence:** `docs/plan/reference/` has the scripts that produced every "verified" number.
 
 ## 2. Branches (read before your first git command)

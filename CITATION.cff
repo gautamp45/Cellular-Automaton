@@ -6,8 +6,16 @@ version: 0.1.0
 authors:
   - family-names: Padhi
     given-names: Gautam
-  - name: "Cellular-Automaton contributors"
 repository-code: "https://github.com/gautamp45/Cellular-Automaton"
+references:
+  - type: software
+    title: "neural-cellular-automata"
+    authors:
+      - family-names: Helmut
+        given-names: Erik
+    year: 2023
+    url: "https://github.com/erikhelmut/neural-cellular-automata"
+    notes: "Source of the neural CA training code, 24 trained models and the target images."
 keywords:
   - cellular automata
   - neural cellular automata
