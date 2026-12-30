@@ -129,3 +129,9 @@ th { color: var(--muted); font-weight: 500; }
 .hood { display: flex; gap: 2px; }
 .hood i { width: 0.7rem; height: 0.7rem; border: 1px solid var(--muted); border-radius: 2px; }
 .hood i.on { background: var(--amber); border-color: var(--amber); }
+
+.scatter { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.scatter canvas { display: block; width: 100%; cursor: crosshair; touch-action: manipulation; }
+.scatter svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.scatter text { fill: var(--muted); font-size: 11px; paint-order: stroke; stroke: #0d1017; stroke-width: 3px; }
+.swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.4rem; }
