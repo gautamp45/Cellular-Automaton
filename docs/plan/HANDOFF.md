@@ -8,7 +8,7 @@ This is for whoever (human or AI) continues this work in a new session with no m
 
 - **Goal:** turn this repo into the `cellauto` package plus a static data backend (`web/public/data/`) for a frontend showcasing 1D, 2D (Life + variants), Lenia and Neural CA, with math/ML analysis. The front end is the static site in `web/`; it must not need backend changes.
 - **Plan:** `docs/plan/README.md` (overview, principles, phase table, frontend-completeness matrix, rules) plus one file per phase, `P00`–`P15`. The audit of the original code is in `AUDIT.md`.
-- **Progress:** `docs/plan/STATUS.md`. P00–P13 and P15 are done; P14 is open and needs a GPU. The website is built and merged (PR #4), and is published at https://gautamp45.github.io/Cellular-Automaton/.
+- **Progress:** `docs/plan/STATUS.md`. P00–P13 and P15 are done; P14 has its code and configs, but no training runs yet. The website is built and merged (PR #4), and is published at https://gautamp45.github.io/Cellular-Automaton/.
 - **Evidence:** `docs/plan/reference/` has the scripts that produced every "verified" number.
 
 ## 2. Branches (read before your first git command)
@@ -78,8 +78,8 @@ This is for whoever (human or AI) continues this work in a new session with no m
 **After P14 (new models or numbers):**
 > Read CLAUDE.md and docs/plan/STATUS.md. P14 has added models. Rerun `cellauto analyze nca-eval`, `python scripts/make_figures.py` and `cellauto export-web`, then update the numbers in README.md, docs/REPORT.md §5 and §8, docs/model_cards/nca.md and content/nca.md from `results/nca_eval.json`. Reconsider the "trained once" caveat only for models that now have several training seeds.
 
-**NCA retraining (P14, needs a GPU):**
-> Read CLAUDE.md and docs/plan/STATUS.md, then prepare docs/plan/P14-nca-retraining.md for a Colab/Kaggle GPU run: the configs, the notebook wrapper and the target-download script. Do not start long CPU training in the sandbox. Tell me what I need to run and where to put the resulting checkpoints.
+**NCA retraining (P14):**
+> Read CLAUDE.md and docs/plan/STATUS.md, then run the configs in docs/plan/P14-nca-retraining.md, one at a time, with `cellauto nca train`. Time one short run first. A stopped run continues with `--resume`.
 
 **Any other single phase or fix:**
 > Read CLAUDE.md and docs/plan/STATUS.md, then <describe the task>. Don't start anything else. Update STATUS.md and any doc whose subject changed, commit and push.

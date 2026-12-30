@@ -6,7 +6,7 @@ Guidance for Claude Code sessions in this repo. Keep it short and current; updat
 
 `cellauto` is a Python package with reference implementations and analyses of cellular automata: elementary (1D), life-like (2D), Lenia (continuous) and Neural CA, plus rule-inference studies. It exports a **static, schema-validated data backend** (`web/public/data/`) for a client-side frontend. There is no server.
 
-**Current state:** phases P00–P13 and P15 of the written plan are done; P14 (NCA retraining) is open and needs a GPU. Progress lives in `docs/plan/STATUS.md`. The contract is additive only.
+**Current state:** phases P00–P13 and P15 of the written plan are done; P14 (NCA retraining) has its code, targets and configs; the training runs are still to be done. Progress lives in `docs/plan/STATUS.md`. The contract is additive only.
 
 ## Start every session with
 
@@ -19,7 +19,7 @@ Guidance for Claude Code sessions in this repo. Keep it short and current; updat
 
 - Follow the phase file. If it contradicts the repo, stop and ask; don't improvise.
 - **Never edit a "verified" value to make a test pass.** Find the bug. Evidence is in `docs/plan/reference/` (run its scripts from the repo root).
-- Never change NCA maths beyond the fixes listed in P05/P08. All 25 checkpoints must keep loading and reproducing.
+- Never change NCA maths beyond the fixes listed in P05/P08. All 25 published `.npz` models must keep loading and reproducing until P14 replaces them.
 - No dependencies beyond P01's list (core: numpy, pillow, pydantic; `[train]`: torch, pyyaml, tqdm; `[dev]`: pytest, hypothesis, ruff, mypy; `[docs]`: matplotlib, only for `scripts/make_figures.py`).
 - Exports to `web/public/data/` must be deterministic: sorted keys, no timestamps. After P07, contract changes are **additive only** (see `docs/DATA_CONTRACT.md`).
 - Use `git mv` for moves. One phase per commit (or two, as the phase file says), using its commit message.

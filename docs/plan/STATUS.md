@@ -20,7 +20,7 @@ Legend: ⬜ not started · 🟨 in progress / partial · ✅ done · ⏭️ skip
 | P11 | Rule inference + ReLU compiler | Should | ✅ | `2a4f2e6`, `dc2ca96` | Study ran in 377 s on 4 workers; `results/inference_study.json` committed |
 | P12 | NCA rigorous evaluation | Should | ✅ | `dc3bf6a` | Full protocol: 255 s on 4 workers (BLAS pinned to 1 thread); `results/nca_eval.json` committed |
 | P13 | Learnability experiment | Could | ✅ | `e12e7b7`, `de5a027` | Full protocol: 464 s on 4 workers (8-core MacBook); `results/learnability.json` committed. The optional n = 2 experiment was not done |
-| P14 | NCA retraining | Could | ⬜ | | Needs a GPU (Colab/Kaggle) and an emoji download |
+| P14 | NCA retraining | Could | 🟨 | | Own training code, three drawn targets and 7 configs are ready; no training run done yet |
 | P15 | Docs, report, model cards | Must | ✅ | `63627d6`, `de5a027` | No `LICENSE` (D5 is open). Update the numbers after P14 |
 
 ## Open decisions (from plan README §6), still to be confirmed by the owner
@@ -29,7 +29,7 @@ Legend: ⬜ not started · 🟨 in progress / partial · ✅ done · ⏭️ skip
 - [x] D3: archive crypto under `experiments/ca_crypto/` (done in P00)
 - [x] Merge the planning branch into `main`: done. `claude/zen-clarke-bey6eo` was merged earlier (PR #1) and the build-out branch `claude/keen-turing-np4r23` (P00–P12) was merged at the end of the 2026-10-14 session; start new sessions from `main`.
 - [ ] **D5: licence.** `pyproject.toml` says MIT, but there is no `LICENSE` file. Blocked by the next point: add it once the borrowed neural CA parts are replaced.
-- [x] **Attribution:** yes. The deleted `neural-cellular-automata/src` is a near copy of [erikhelmut/neural-cellular-automata](https://github.com/erikhelmut/neural-cellular-automata), which has no licence. 24 of the 25 `.pt` files, their GIFs and the three targets are byte-identical to it; `chest-l2-sobel-damage` is not. Credited in the README, website, model card and report on 2026-12-30. `src/cellauto/nca/training/` is adapted from it and still has to be rewritten from the Distill paper, and the models retrained.
+- [x] **Attribution:** yes. The deleted `neural-cellular-automata/src` is a near copy of [erikhelmut/neural-cellular-automata](https://github.com/erikhelmut/neural-cellular-automata), which has no licence. 24 of the 25 `.pt` files, their GIFs and the three targets are byte-identical to it; `chest-l2-sobel-damage` is not. Credited in the README, website, model card and report on 2026-12-30. `src/cellauto/nca/training/` was rewritten from the Distill article and its Apache-2.0 notebook (P14); the models still have to be retrained.
 - [ ] **Owner's call on GIF weight:** `web/public/data/` is ~22 MB, 17 MB of it a duplicate of the NCA GIFs in `assets/nca/animations/`. Fine for now (plan D6); revisit before the website is published.
 
 If the owner hasn't answered, proceed with the defaults and note it in the session log.
@@ -41,7 +41,7 @@ State: **P00–P13 and P15 done; all checks green** (ruff, mypy, 261 fast tests,
 Pick one (details and copy-paste prompts in `HANDOFF.md` §6):
 
 1. **Publish the website** (owner's call): `.github/workflows/pages.yml` runs only by hand and hasn't been run. The site is Vite + React + TypeScript in `web/`, reading `web/public/data/index.json`; `npm run dev` starts it, and `npm test` checks its engines against `fixtures/`. If it needs data that isn't exported, report it as a contract gap.
-2. **P14 retraining** (Could, needs a GPU): a Colab/Kaggle notebook around `cellauto nca train`. The training code and its `use_pool`, `grad_norm`, `lr_schedule` flags are ready; targets with real transparency still have to be downloaded (ask the owner if the network blocks it). Training variance is the biggest open scientific caveat of the NCA results.
+2. **P14 retraining:** run the 7 configs in `configs/nca/` with seeds 0, 1 and 2, then evaluate, publish and remove the borrowed models. Training variance is the biggest open scientific caveat of the NCA results.
 
 ## Measured numbers (source of truth for README / REPORT; they differ from the P15 placeholders)
 
@@ -75,6 +75,9 @@ Add `--quick` for CI-sized runs (written to the git-ignored `results/quick/`).
 ## Session log (newest first)
 
 Add one entry per session: date, branch, phases touched, what's left mid-phase, surprises.
+
+- **2026-12-30, P14 code (branch `own-nca-training`).** `nca/training/` rewritten from the Distill article and its authors' Apache-2.0 notebook; `losses.py` is gone. Differences from the P08 port: the parameters are the `.npz` arrays, so there is no `.pt` conversion; damage is applied before the unroll and never to the seed, as in the notebook; gradients are normalised by default; three named regimes; L1 and L2 only (Manhattan was L1 times a constant, Hinge can't finish the job); runs can be stopped and resumed exactly; `--publish` is a separate step. The torch tests check the new code against `NumpyNCA` on all 25 published models.
+  **Left:** the 21 training runs, their evaluation, and removing the borrowed models. No training time has been measured yet.
 
 - **2026-12-30, P13 and P15 done (branches `learnability-report`, PR #5, and `learnability-results`).** `learnability/{models,experiment}.py`, `configs/experiments/learnability.yaml`, `cellauto experiment learnability [--quick] [--workers N]`, dataset `learnability/results.json`, `docs/{REPORT,ARCHITECTURE,ROADMAP}.md`, `docs/model_cards/nca.md`, `scripts/make_figures.py`, fuller content pages.
   **Result:** gradient descent finds a 4-unit network that plays Life exactly in 21 of 30 runs, and never fails from 12 units on. 14 of the 15 failed random starts end at 82–86% of cells right, about what "always dead" scores (83%). From the compiled solution, training repairs noise up to σ = 0.3 every time and σ = 1.0 in 14 of 30 runs. The planted control (h = 32) is uninformative: all 30 networks were right before the first step.

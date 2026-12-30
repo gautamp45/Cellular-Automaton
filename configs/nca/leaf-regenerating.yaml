@@ -1,0 +1,8 @@
+# The main recipe: pool and damage.
+# cellauto nca train --config configs/nca/leaf-regenerating.yaml --seed 0     (then seeds 1 and 2)
+id: leaf-regenerating
+target_path: assets/nca/targets/leaf.png
+regime: regenerating
+iterations: 2000
+lr_drop_at: 1500
+pool_size: 512

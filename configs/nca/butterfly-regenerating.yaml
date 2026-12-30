@@ -1,0 +1,8 @@
+# A second shape, with mirror symmetry.
+# cellauto nca train --config configs/nca/butterfly-regenerating.yaml --seed 0     (then seeds 1 and 2)
+id: butterfly-regenerating
+target_path: assets/nca/targets/butterfly.png
+regime: regenerating
+iterations: 2000
+lr_drop_at: 1500
+pool_size: 512
