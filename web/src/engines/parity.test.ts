@@ -2,8 +2,8 @@
 // (web/public/data/fixtures). The fixtures are generated data: fix the engine, never the fixture.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { BinaryTableHeaderSchema } from "../types/generated/binary_table_header.ts";
-import type { NcaWeightsSchema } from "../types/generated/nca_weights.ts";
+import type { BinaryTableHeader } from "../types/generated/binary_table_header.ts";
+import type { NcaWeights } from "../types/generated/nca_weights.ts";
 import { countTransitions, mapRule, posterior, unidentified } from "./bayes.ts";
 import { decodeCabin } from "./cabin.ts";
 import { ecaRun, randomRow, singleRow } from "./eca.ts";
@@ -93,9 +93,8 @@ describe("Lenia", () => {
     const init = orbium.initial as Tensor;
     const [h, w] = init.shape as [number, number];
     const states = leniaRun(decodeTensor(init), h, w, orbium.params, orbium.steps.at(-1));
-    const expected = decodeTensor(orbium.states as Tensor);
     orbium.steps.forEach((t: number, i: number) => {
-      const slice = expected.subarray(i * h * w, (i + 1) * h * w);
+      const slice = decodeTensor(orbium.states[i] as Tensor);
       expect(maxDiff(states[t]!, slice)).toBeLessThanOrEqual(orbium.tolerance ?? tolerance ?? 1e-5);
     });
   });
@@ -120,19 +119,17 @@ describe("Lenia", () => {
 describe("neural CA", () => {
   const { tolerance, cases } = fixture("nca");
   const c = cases[0];
-  const model = loadNca(json<NcaWeightsSchema>(`nca/weights/${c.model_id}.json`));
+  const model = loadNca(json<NcaWeights>(`nca/weights/${c.model_id}.json`));
   const size = model.gridSize + 2 * model.padding;
 
   it("grows the seed like the reference and exposes hidden activations", () => {
     let x = ncaSeed(model, size);
-    const expected = decodeTensor(c.states as Tensor);
-    const n = x.length;
     let checked = 0;
     for (let t = 1; t <= c.steps.at(-1); t++) {
       x = ncaStep(model, x, size, size, c.fire_rate);
       const i = c.steps.indexOf(t);
       if (i >= 0) {
-        expect(maxDiff(x, expected.subarray(i * n, (i + 1) * n))).toBeLessThanOrEqual(tolerance!);
+        expect(maxDiff(x, decodeTensor(c.states[i] as Tensor))).toBeLessThanOrEqual(tolerance!);
         checked++;
       }
       if (t === c.hidden_state_step) {
@@ -214,7 +211,7 @@ describe("inference", () => {
 
 describe("binary atlas", () => {
   it("decodes the cabin file", () => {
-    const header = json<BinaryTableHeaderSchema>("lifelike/atlas.header.json");
+    const header = json<BinaryTableHeader>("lifelike/atlas.header.json");
     const file = readFileSync(new URL("lifelike/atlas.bin", DATA));
     const table = decodeCabin(header, file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
     expect(table.rows).toBe(131072);
