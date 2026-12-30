@@ -145,3 +145,16 @@ th { color: var(--muted); font-weight: 500; }
 .target { flex-wrap: nowrap; }
 .target img { image-rendering: pixelated; border-radius: 6px; flex: none; }
 img.gif { width: min(100%, 280px); image-rendering: pixelated; border-radius: 6px; align-self: center; }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 1rem 0; max-width: 900px; }
+.pair figure { margin: 0; min-width: 0; }
+.pair figcaption { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.3rem; }
+.posterior { margin-top: 1.25rem; max-width: 900px; }
+.posterior h3 { font-size: 0.9rem; margin: 0 0 0.4rem; color: var(--muted); font-family: system-ui, sans-serif; font-weight: 500; }
+.bars { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; text-align: center; font-family: var(--mono); }
+.bars li { display: flex; flex-direction: column; min-width: 0; }
+.bar { display: flex; align-items: flex-end; height: 5rem; background: var(--raised); border-radius: 4px; overflow: hidden; }
+.bar i { width: 100%; background: var(--mint); }
+.bars li.unknown i { background: var(--muted); opacity: 0.5; }
+.bars small { color: var(--muted); font-size: 0.68rem; overflow: hidden; }
+@media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); } }
